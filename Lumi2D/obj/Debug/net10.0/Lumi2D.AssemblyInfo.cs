@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Lumi2D")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ac1f5ab3abe24eea01a6bec96485ff018ec7702d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b555b6b9b317ec5ef2ff5e88100b99922a5a0489")]
 [assembly: System.Reflection.AssemblyProductAttribute("Lumi2D")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Lumi2D")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,8 +1,9 @@
 ﻿using System.Drawing;
 using Lumi2D.Core.Enums;
-using Lumi2D.Core.Extensions;
+using Lumi2D.Core.Internal.Extensions;
 using Lumi2D.Core.Internal.OpenGL.Buffers;
 using Lumi2D.Core.Internal.OpenGL.VertexTypes;
+using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -150,10 +151,6 @@ void main()
     private Shader _textureShader;
 
     private bool _isStarted;
-
-    private uint _currentIndex = 0;
-
-    private Vector2D<float> _framebufferSize;
     
     private Dictionary<uint, Batch<VertexPositionTexCoordColor>> _batches = [];
     private Queue<Batch<VertexPositionTexCoordColor>> _batchPool = [];
@@ -199,7 +196,7 @@ void main()
         }
     }
 
-    private void PrepareShader(Vector2D<int> size, Shader shader)
+    private void PrepareShader(Vector2Int size, Shader shader)
     {
         shader.Use();
         shader.SetUniform("projection", Matrix4X4.CreateOrthographicOffCenter(0, size.X, size.Y, 0, -1.0f, 1.0f));
@@ -225,7 +222,7 @@ void main()
         if (!_isStarted) throw new InvalidOperationException("Cannot draw with SpriteBatch before calling Start!");
     }
     
-    public void DrawRect(Vector2D<int> position, Vector2D<int> size, Color color)
+    public void DrawRect(Vector2Int position, Vector2Int size, Color color)
     {
         CheckStateOrThrow();
         
@@ -248,15 +245,15 @@ void main()
             i3, i4, i1);
     }
 
-    public void DrawTexture(Vector2D<int> position, Texture2D texture)
+    public void DrawTexture(Vector2Int position, Texture2D texture)
     {
         DrawTexture(position, texture, Color.White);
     }
-    public void DrawTexture(Vector2D<int> position, Texture2D texture, Color color)
+    public void DrawTexture(Vector2Int position, Texture2D texture, Color color)
     {
         CheckStateOrThrow();
         
-        Vector2D<int> size = texture.Size;
+        Vector2Int size = texture.Size;
         Batch<VertexPositionTexCoordColor> batch = GetBatch(texture.TextureId);
         Vector4D<float> colorVector = color.ToVector4();
         
@@ -314,8 +311,6 @@ void main()
             if (_textures.TryGetValue(texId, out var texture))
             {
                 texture.Bind();
-                var active = _graphicsDevice.OpenGL.GetInteger(GetPName.ActiveTexture);
-                var bound = _graphicsDevice.OpenGL.GetInteger(GetPName.TextureBinding2D);
                 batch.Draw();
             }
         }
@@ -329,5 +324,6 @@ void main()
         {
             _batchPool.Dequeue().Dispose();
         }
+        _batches.Clear();
     }
 }

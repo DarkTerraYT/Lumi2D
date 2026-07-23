@@ -1,9 +1,9 @@
 ﻿using System.Drawing;
 using Silk.NET.Maths;
 
-namespace Lumi2D.Core.Extensions;
+namespace Lumi2D.Core.Internal.Extensions;
 
-public static class ColorExt
+internal static class ColorExt
 {
     public static Vector4D<float> ToVector4(this Color color)
     {

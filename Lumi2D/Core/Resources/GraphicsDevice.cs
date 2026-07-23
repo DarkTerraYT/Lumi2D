@@ -1,4 +1,6 @@
 ﻿using System.Drawing;
+using Lumi2D.Core.Internal.Extensions;
+using Lumi2D.Core.Math;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -15,7 +17,7 @@ public class GraphicsDevice
         OpenGL.CullFace(TriangleFace.Back);
         OpenGL.FrontFace(FrontFaceDirection.Ccw);
         OpenGL.Enable(EnableCap.CullFace);
-        //OpenGL.Enable(EnableCap.Blend);
+        OpenGL.Enable(EnableCap.Blend);
         OpenGL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
     }
 
@@ -35,14 +37,14 @@ public class GraphicsDevice
     private IWindow _window;
     internal GL OpenGL;
     
-    public event Action<Vector2D<int>>? FramebufferResized;
+    public event Action<Vector2Int>? FramebufferResized;
 
-    public Vector2D<int> FramebufferSize => _window.FramebufferSize;
+    public Vector2Int FramebufferSize => _window.FramebufferSize.ToLumi();
 
     private void OnFramebufferResized(Vector2D<int> framebuffer)
     {
         OpenGL.Viewport(0, 0, (uint)framebuffer.X, (uint)framebuffer.Y);
-        FramebufferResized?.Invoke(framebuffer);
+        FramebufferResized?.Invoke(framebuffer.ToLumi());
     }
     
     public void SetClearColor(Color c)

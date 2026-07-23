@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using Lumi2D.Core.Math;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using StbImageSharp;
@@ -15,7 +16,7 @@ public class Texture2D
     public int Width { get; private set; }
     public int Height { get; private set; }
     
-    public Vector2D<int> Size => new(Width, Height);
+    public Vector2Int Size => new(Width, Height);
     
     private TextureUnit _textureUnit;
     
