@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lumi2D", "Lumi2D\Lumi2D\Lumi2D.csproj", "{B81ED272-4730-49A7-B929-9D34610E4873}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lumi2D", "Lumi2D\Lumi2D.csproj", "{B81ED272-4730-49A7-B929-9D34610E4873}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExampleGame", "ExampleGame\ExampleGame.csproj", "{F8C9BF91-6AE8-48DF-83A9-CB742701F91E}"
 EndProject
