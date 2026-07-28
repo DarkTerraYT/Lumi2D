@@ -10,18 +10,33 @@ using Vector2 = System.Numerics.Vector2;
 
 namespace Lumi2D.Core;
 
+/// <summary>
+/// Represents a window that you will draw on. Contains the main loop (update and render), and initialize as well as input, a graphics device and helper methods to modify the window.
+/// </summary>
 public class GameWindow
 {
     internal IWindow SilkWindow;
     private IInputContext _inputContext;
+    /// <summary>
+    /// The graphics device associated with the window
+    /// </summary>
     public GraphicsDevice GraphicsDevice { get; private set; }
 
     private Keyboard _keyboard;
+    /// <summary>
+    /// The keyboard input manager.
+    /// </summary>
     public Keyboard Keyboard => _keyboard;
     
     private Mouse _mouse;
+    /// <summary>
+    /// The mouse input manager.
+    /// </summary>
     public Mouse Mouse => _mouse;
 
+    /// <summary>
+    /// Creates a window with the specified window info.
+    /// </summary>
     public GameWindow(WindowInfo windowInfo)
     {
         WindowOptions option = WindowOptions.Default with
@@ -37,8 +52,16 @@ public class GameWindow
         
         _mouse = new Mouse();
         _keyboard = new Keyboard();
+
+        if (!string.IsNullOrEmpty(windowInfo.IconPath))
+        {
+            SetIcon(windowInfo.IconPath);
+        }
     }
 
+    /// <summary>
+    /// Sets the window icon to the image found at the icon path
+    /// </summary>
     public void SetIcon(string filePath)
     {
         ImageResult result = ImageResult.FromMemory(File.ReadAllBytes(filePath), ColorComponents.RedGreenBlueAlpha);
@@ -49,6 +72,9 @@ public class GameWindow
         }
     }
     
+    /// <summary>
+    /// Start the game and show the window.
+    /// </summary>
     public void Run()
     {
         SilkWindow.Run();
@@ -94,8 +120,14 @@ public class GameWindow
         _mouse.Position = new Vector2Int((int)position.X, (int)position.Y);
     }
 
+    /// <summary>
+    /// Initialize your game here and load any content you may need.
+    /// </summary>
     protected virtual void Initialize() {}
 
+    /// <summary>
+    /// Close the window
+    /// </summary>
     public void Close()
     {
         SilkWindow.Close();
@@ -115,6 +147,10 @@ public class GameWindow
         Update(deltaTime);
     }
 
+    /// <summary>
+    /// Called each frame before rendering. All of your logic goes here.
+    /// </summary>
+    /// <param name="deltaTime">The time in seconds since the last frame.</param>
     protected virtual void Update(double deltaTime)
     {
         
@@ -132,6 +168,10 @@ public class GameWindow
         _mouse.ClearFrameDependent();
     }
 
+    /// <summary>
+    /// Called each frame after Update. Render everything here.
+    /// </summary>
+    /// <param name="deltaTime"></param>
     protected virtual void Render(double deltaTime)
     {
         

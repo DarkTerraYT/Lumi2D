@@ -5,8 +5,18 @@ using Silk.NET.OpenGL;
 
 namespace Lumi2D.Core.Resources;
 
+/// <summary>
+/// Contains a vertex and fragment shader. You cannot currently use your own shaders, but that functionality will come later.
+/// </summary>
 public class Shader
 {
+    /// <summary>
+    /// Creates a shader with the provided vertex and fragment shaders.
+    /// </summary>
+    /// <param name="graphicsDevice">The graphics device associated with your window.</param>
+    /// <param name="vertexShader">The vertex shader source, not file path.</param>
+    /// <param name="fragmentShader">The vertex shader source, not file path.</param>
+    /// <exception cref="Exception">If linking or compilation fails.</exception>
     public Shader(GraphicsDevice graphicsDevice, string vertexShader, string fragmentShader)
     {
         _graphicsDevice = graphicsDevice;

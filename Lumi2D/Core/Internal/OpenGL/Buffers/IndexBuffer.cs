@@ -34,14 +34,14 @@ internal class IndexBuffer : IDisposable
     
     public void Dispose()
     {
-        if (_id == 0) throw new InvalidObjectException(OpenGlObjectType.IndexBuffer);
+        if (_id == 0) throw new InvalidObjectException("IndexBuffer");
         _graphicsDevice.OpenGL.DeleteBuffer(_id);
         GC.SuppressFinalize(this);
     }
 
     public void Bind()
     {
-        if (_id == 0) throw new InvalidObjectException(OpenGlObjectType.IndexBuffer);
+        if (_id == 0) throw new InvalidObjectException("IndexBuffer");
         _graphicsDevice.OpenGL.BindBuffer(GLEnum.ElementArrayBuffer, _id);
     }
 

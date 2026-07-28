@@ -4,6 +4,9 @@ using Silk.NET.Maths;
 
 namespace Lumi2D.Core.Input;
 
+/// <summary>
+/// Stores all input info related to the mouse.
+/// </summary>
 public class Mouse
 {
     private Vector2Int _delta = new(0, 0);
@@ -11,6 +14,9 @@ public class Mouse
     private Vector2Int _scrollDelta = new(0, 0);
     private Vector2Int _scrollPosition = new(0, 0);
 
+    /// <summary>
+    /// The current position of the mouse.
+    /// </summary>
     public Vector2Int Position
     {
         get => _position;
@@ -20,8 +26,17 @@ public class Mouse
             _position = value;
         }
     }
+    /// <summary>
+    /// The mouse movement since last frame
+    /// </summary>
     public Vector2Int Delta => _delta;
+    /// <summary>
+    /// The scrollbar movement since last frame
+    /// </summary>
     public Vector2Int ScrollDelta => _scrollDelta;
+    /// <summary>
+    /// The current position of the scroll wheel
+    /// </summary>
     public Vector2Int ScrollPosition 
     {
         get => _scrollPosition;
@@ -37,9 +52,21 @@ public class Mouse
     private readonly HashSet<MouseButtons> _buttonsDown = [];
     private readonly HashSet<MouseButtons> _buttonsUp = [];
     
+    /// <summary>
+    /// Checks if the mouse button was pressed this frame
+    /// </summary>
     public bool IsPressed(MouseButtons button) => _buttonsPressed.Contains(button);
+    /// <summary>
+    /// Checks if the mouse button was released this frame
+    /// </summary>
     public bool IsReleased(MouseButtons button) => _buttonsReleased.Contains(button);
+    /// <summary>
+    /// Checks if the mouse button is currently down
+    /// </summary>
     public bool IsDown(MouseButtons button) => _buttonsDown.Contains(button);
+    /// <summary>
+    /// Checks if the mouse button is currently up
+    /// </summary>
     public bool IsUp(MouseButtons button) => _buttonsUp.Contains(button);
 
     internal void ClearFrameDependent()
@@ -48,7 +75,7 @@ public class Mouse
         _buttonsReleased.Clear();
     }
 
-    public void Press(MouseButtons button)
+    internal void Press(MouseButtons button)
     {
         _buttonsDown.Add(button);
         _buttonsPressed.Add(button);

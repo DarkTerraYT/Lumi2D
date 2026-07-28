@@ -34,14 +34,14 @@ internal class VertexBuffer<T> : IDisposable where T : unmanaged
     
     public void Dispose()
     {
-        if (_id == 0) throw new InvalidObjectException(OpenGlObjectType.VertexBuffer);
+        if (_id == 0) throw new InvalidObjectException("VertexBuffer");
         _graphicsDevice.OpenGL.DeleteBuffer(_id);
         GC.SuppressFinalize(this);
     }
 
     public void Bind()
     {
-        if (_id == 0) throw new InvalidObjectException(OpenGlObjectType.VertexBuffer);
+        if (_id == 0) throw new InvalidObjectException("VertexBuffer");
         _graphicsDevice.OpenGL.BindBuffer(BufferTargetARB.ArrayBuffer, _id);
     }
 

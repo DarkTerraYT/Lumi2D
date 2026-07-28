@@ -3,7 +3,7 @@ using Silk.NET.Input;
 
 namespace Lumi2D.Core.Internal;
 
-public static class InputHelper
+internal static class InputHelper
 {
     public static Keys ToLumi(this Key key)
     {

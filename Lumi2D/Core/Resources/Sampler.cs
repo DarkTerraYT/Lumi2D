@@ -3,11 +3,25 @@ using Silk.NET.OpenGL;
 
 namespace Lumi2D.Core.Resources;
 
+/// <summary>
+/// Used to describe how textures should be sampled.
+/// </summary>
+/// <param name="filter"></param>
+/// <param name="wrap"></param>
 public struct Sampler(TextureFilter filter, TextureWrap wrap)
 {
+    /// <summary>
+    /// How to filter the texture while up/downscaling
+    /// </summary>
     public TextureFilter Filter = filter;
+    /// <summary>
+    /// How to handle UVs outside the range of 0-1
+    /// </summary>
     public TextureWrap Wrap = wrap;
     
+    /// <summary>
+    /// The default sampler. Linear downscaling and nearest neighbor upscaling with texture wrapping.
+    /// </summary>
     public static Sampler Default => new Sampler(TextureFilter.MinLinearMagNearest, TextureWrap.Wrap);
 
     internal void Apply(GraphicsDevice graphicsDevice)

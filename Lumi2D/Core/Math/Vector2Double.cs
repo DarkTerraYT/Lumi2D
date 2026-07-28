@@ -2,15 +2,80 @@
 
 namespace Lumi2D.Core.Math;
 
+/// <summary>
+/// Represents a 2D vector where each component is a double
+/// </summary>
 public struct Vector2Double(double x, double y)
 {
+    /// <summary>
+    /// The X component
+    /// </summary>
     public double X = x;
+    /// <summary>
+    /// The Y component
+    /// </summary>
     public double Y = y;
     
     internal Vector2D<double> Silk => new Vector2D<double>(X, Y);
     
-    public static Vector2Double operator / (Vector2Double a, Vector2Double b) => new Vector2Double(a.X / a.X, a.Y / a.Y);
-    public static Vector2Double operator * (Vector2Double a, Vector2Double b) => new Vector2Double(a.X * a.X, a.Y * a.Y);
-    public static Vector2Double operator + (Vector2Double a, Vector2Double b) => new Vector2Double(a.X + a.X, a.Y + a.Y);
-    public static Vector2Double operator - (Vector2Double a, Vector2Double b) => new Vector2Double(a.X - a.X, a.Y - a.Y);
+    /// <summary>
+    /// A vector2 with both values as 0.
+    /// </summary>
+    public static Vector2Double Zero => new Vector2Double(0, 0);
+    /// <summary>
+    /// A vector2 with both values as 1.
+    /// </summary>
+    public static Vector2Double One => new Vector2Double(1, 1);
+    /// <summary>
+    /// A vector2 with both values where X is 1 and Y is 0. Same as <see cref="Right"/>
+    /// </summary>
+    public static Vector2Double UnitX => new Vector2Double(1, 0);
+    /// <summary>
+    /// A vector2 with both values where X is 1 and Y is 0. Same as <see cref="UnitX"/>
+    /// </summary>
+    public static Vector2Double Right => new Vector2Double(1, 0);
+    /// <summary>
+    /// A vector2 with both values where X is 0 and Y is 1. Same as <see cref="Up"/>
+    /// </summary>
+    public static Vector2Double UnitY => new Vector2Double(0, 1);
+    /// <summary>
+    /// A vector2 with both values where X is 0 and Y is 1. Same as <see cref="UnitY"/>
+    /// </summary>
+    public static Vector2Double Up => new Vector2Double(0, 1);
+    
+    /// <summary>
+    /// Converts a Vector2 to a Vector2Double
+    /// </summary>
+    public static implicit operator Vector2Double(Vector2 v) => new Vector2Double(v.X, v.Y);
+    /// <summary>
+    /// Converts a Vector2Int to a Vector2Double
+    /// </summary>
+    public static implicit operator Vector2Double(Vector2Int v) => new Vector2Double(v.X, v.Y);
+    /// <summary>
+    /// Divides two vectors
+    /// </summary>
+    public static Vector2Double operator / (Vector2Double a, Vector2Double b) => new Vector2Double(a.X / b.X, a.Y / b.Y);
+    /// <summary>
+    /// Multiplies two vectors
+    /// </summary>
+    public static Vector2Double operator * (Vector2Double a, Vector2Double b) => new Vector2Double(a.X * b.X, a.Y * b.Y);
+    /// <summary>
+    /// Adds two vectors
+    /// </summary>
+    public static Vector2Double operator + (Vector2Double a, Vector2Double b) => new Vector2Double(a.X + b.X, a.Y + b.Y);
+    /// <summary>
+    /// Subtracts two vectors
+    /// </summary>
+    public static Vector2Double operator - (Vector2Double a, Vector2Double b) => new Vector2Double(a.X - b.X, a.Y - b.Y);
+
+    /// <summary>
+    /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.
+    /// </summary>
+    /// <returns>The rotated vector.</returns>
+    public Vector2Double Rotate(double angle)
+    {
+        double x = System.Math.Cos(angle) * X - System.Math.Sin(angle) * Y;
+        double y = System.Math.Sin(angle) * X + System.Math.Cos(angle) * Y;
+        return new Vector2Double(x, y);
+    }
 }
