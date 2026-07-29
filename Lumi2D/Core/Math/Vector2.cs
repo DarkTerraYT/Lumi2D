@@ -57,17 +57,49 @@ public struct Vector2(float x, float y)
     /// </summary>
     public static Vector2 operator / (Vector2 a, Vector2 b) => new Vector2(a.X / b.X, a.Y / b.Y);
     /// <summary>
+    /// Divides a vector
+    /// </summary>
+    public static Vector2 operator / (Vector2 a, float b) => new Vector2(a.X / b, a.Y / b);
+    /// <summary>
+    /// Divides a vector
+    /// </summary>
+    public static Vector2 operator / (float a, Vector2 b) => new Vector2(a / b.X, a / b.Y);
+    /// <summary>
     /// Multiplies two vectors
     /// </summary>
     public static Vector2 operator * (Vector2 a, Vector2 b) => new Vector2(a.X * b.X, a.Y * b.Y);
+    /// <summary>
+    /// Multiplies a vector
+    /// </summary>
+    public static Vector2 operator * (Vector2 a, float b) => new Vector2(a.X * b, a.Y * b);
+    /// <summary>
+    /// Multiplies a vector
+    /// </summary>
+    public static Vector2 operator * (float a, Vector2 b) => new Vector2(a * b.X, a * b.Y);
     /// <summary>
     /// Adds two vectors
     /// </summary>
     public static Vector2 operator + (Vector2 a, Vector2 b) => new Vector2(a.X + b.X, a.Y + b.Y);
     /// <summary>
+    /// Adds to a vector
+    /// </summary>
+    public static Vector2 operator + (Vector2 a, float b) => new Vector2(a.X + b, a.Y + b);
+    /// <summary>
+    /// Adds to a vector
+    /// </summary>
+    public static Vector2 operator + (float a, Vector2 b) => new Vector2(a + b.X, a + b.Y);
+    /// <summary>
     /// Subtracts two vectors
     /// </summary>
     public static Vector2 operator - (Vector2 a, Vector2 b) => new Vector2(a.X - b.X, a.Y - b.Y);
+    /// <summary>
+    /// Subtracts from a vector
+    /// </summary>
+    public static Vector2 operator - (Vector2 a, float b) => new Vector2(a.X - b, a.Y - b);
+    /// <summary>
+    /// Subtracts from a vector
+    /// </summary>
+    public static Vector2 operator - (float a, Vector2 b) => new Vector2(a - b.X, a - b.Y);
 
     /// <summary>
     /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.

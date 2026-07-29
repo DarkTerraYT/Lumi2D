@@ -56,17 +56,49 @@ public struct Vector2Double(double x, double y)
     /// </summary>
     public static Vector2Double operator / (Vector2Double a, Vector2Double b) => new Vector2Double(a.X / b.X, a.Y / b.Y);
     /// <summary>
+    /// Divides a vector
+    /// </summary>
+    public static Vector2Double operator / (Vector2Double a, double b) => new Vector2Double(a.X / b, a.Y / b);
+    /// <summary>
+    /// Divides a vector
+    /// </summary>
+    public static Vector2Double operator / (double a, Vector2Double b) => new Vector2Double(a / b.X, a / b.Y);
+    /// <summary>
     /// Multiplies two vectors
     /// </summary>
     public static Vector2Double operator * (Vector2Double a, Vector2Double b) => new Vector2Double(a.X * b.X, a.Y * b.Y);
+    /// <summary>
+    /// Multiplies a vector
+    /// </summary>
+    public static Vector2Double operator * (Vector2Double a, double b) => new Vector2Double(a.X * b, a.Y * b);
+    /// <summary>
+    /// Multiplies a vector
+    /// </summary>
+    public static Vector2Double operator * (double a, Vector2Double b) => new Vector2Double(a * b.X, a * b.Y);
     /// <summary>
     /// Adds two vectors
     /// </summary>
     public static Vector2Double operator + (Vector2Double a, Vector2Double b) => new Vector2Double(a.X + b.X, a.Y + b.Y);
     /// <summary>
+    /// Adds to a vector
+    /// </summary>
+    public static Vector2Double operator + (Vector2Double a, double b) => new Vector2Double(a.X + b, a.Y + b);
+    /// <summary>
+    /// Adds to a vector
+    /// </summary>
+    public static Vector2Double operator + (double a, Vector2Double b) => new Vector2Double(a + b.X, a + b.Y);
+    /// <summary>
     /// Subtracts two vectors
     /// </summary>
     public static Vector2Double operator - (Vector2Double a, Vector2Double b) => new Vector2Double(a.X - b.X, a.Y - b.Y);
+    /// <summary>
+    /// Subtracts from a vector
+    /// </summary>
+    public static Vector2Double operator - (Vector2Double a, double b) => new Vector2Double(a.X - b, a.Y - b);
+    /// <summary>
+    /// Subtracts from a vector
+    /// </summary>
+    public static Vector2Double operator - (double a, Vector2Double b) => new Vector2Double(a - b.X, a - b.Y);
 
     /// <summary>
     /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.

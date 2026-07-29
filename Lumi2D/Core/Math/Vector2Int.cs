@@ -57,17 +57,49 @@ public struct Vector2Int(int x, int y)
     /// </summary>
     public static Vector2Int operator / (Vector2Int a, Vector2Int b) => new Vector2Int(a.X / b.X, a.Y / b.Y);
     /// <summary>
+    /// Divides a vector
+    /// </summary>
+    public static Vector2Int operator / (Vector2Int a, int b) => new Vector2Int(a.X / b, a.Y / b);
+    /// <summary>
+    /// Divides a vector
+    /// </summary>
+    public static Vector2Int operator / (int a, Vector2Int b) => new Vector2Int(a / b.X, a / b.Y);
+    /// <summary>
     /// Multiplies two vectors
     /// </summary>
     public static Vector2Int operator * (Vector2Int a, Vector2Int b) => new Vector2Int(a.X * b.X, a.Y * b.Y);
+    /// <summary>
+    /// Multiplies a vector
+    /// </summary>
+    public static Vector2Int operator * (Vector2Int a, int b) => new Vector2Int(a.X * b, a.Y * b);
+    /// <summary>
+    /// Multiplies a vector
+    /// </summary>
+    public static Vector2Int operator * (int a, Vector2Int b) => new Vector2Int(a * b.X, a * b.Y);
     /// <summary>
     /// Adds two vectors
     /// </summary>
     public static Vector2Int operator + (Vector2Int a, Vector2Int b) => new Vector2Int(a.X + b.X, a.Y + b.Y);
     /// <summary>
+    /// Adds to a vector
+    /// </summary>
+    public static Vector2Int operator + (Vector2Int a, int b) => new Vector2Int(a.X + b, a.Y + b);
+    /// <summary>
+    /// Adds to a vector
+    /// </summary>
+    public static Vector2Int operator + (int a, Vector2Int b) => new Vector2Int(a + b.X, a + b.Y);
+    /// <summary>
     /// Subtracts two vectors
     /// </summary>
     public static Vector2Int operator - (Vector2Int a, Vector2Int b) => new Vector2Int(a.X - b.X, a.Y - b.Y);
+    /// <summary>
+    /// Subtracts from a vector
+    /// </summary>
+    public static Vector2Int operator - (Vector2Int a, int b) => new Vector2Int(a.X - b, a.Y - b);
+    /// <summary>
+    /// Subtracts from a vector
+    /// </summary>
+    public static Vector2Int operator - (int a, Vector2Int b) => new Vector2Int(a - b.X, a - b.Y);
 
     /// <summary>
     /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.
