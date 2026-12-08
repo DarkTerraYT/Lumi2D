@@ -26,6 +26,7 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
         spriteBatch = new SpriteBatch(GraphicsDevice);
         GraphicsDevice.SetClearColor(Color.CornflowerBlue);
         tree = Texture2D.FromFile(GraphicsDevice, "Assets/tree.png");
+        tree.Sampler = Sampler.PixelDefault;
 
         var addSideBtn = new Button { Color = Color.White, Position = new Vector2(0, 0), Size = new Vector2(100, 50) };
         addSideBtn.Clicked += () =>
@@ -90,7 +91,7 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
         GraphicsDevice.ClearScreen();
         
         spriteBatch.Start();
-        //spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.WhiteSmoke);
+        spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.White);
         //spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(350, 250), new Rect(0, 100, 0, 100), Color.GreenYellow);
         //spriteBatch.DrawRect(new Vector2Int(0, GraphicsDevice.FramebufferSize.Y - 100), new Vector2Int(GraphicsDevice.FramebufferSize.X, 100), Color.Green);
         

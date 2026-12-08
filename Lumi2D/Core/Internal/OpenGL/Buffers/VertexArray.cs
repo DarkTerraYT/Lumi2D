@@ -72,6 +72,7 @@ internal class VertexArray<T> : IDisposable where T : unmanaged
     {
         if (_id == 0) throw new InvalidObjectException("VertexBuffer");
         _graphicsDevice.OpenGL.DeleteVertexArray(_id);
+        _id = 0;
         GC.SuppressFinalize(this);
     }
 }

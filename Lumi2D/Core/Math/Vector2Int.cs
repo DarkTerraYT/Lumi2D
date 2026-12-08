@@ -1,11 +1,12 @@
-﻿using Silk.NET.Maths;
+﻿using System.Diagnostics.CodeAnalysis;
+using Silk.NET.Maths;
 
 namespace Lumi2D.Core.Math;
 
 /// <summary>
 /// Represents a 2D vector where each component is an integer.
 /// </summary>
-public struct Vector2Int(int x, int y)
+public struct Vector2Int(int x, int y) : IEquatable<Vector2Int>
 {
     /// <summary>
     /// The X component
@@ -102,13 +103,42 @@ public struct Vector2Int(int x, int y)
     public static Vector2Int operator - (int a, Vector2Int b) => new Vector2Int(a - b.X, a - b.Y);
 
     /// <summary>
-    /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.
+    /// Checks equality between two vectors.
     /// </summary>
-    /// <returns>The rotated vector.</returns>
-    public Vector2Double Rotate(double angle)
+    public static bool operator == (Vector2Int a, Vector2Int b) => a.Equals(b);
+
+    /// <summary>
+    /// Checks unequality between two vectors.
+    /// </summary>
+    public static bool operator !=(Vector2Int a, Vector2Int b) => !(a == b);
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        double x = System.Math.Cos(angle) * X - System.Math.Sin(angle) * Y;
-        double y = System.Math.Sin(angle) * X + System.Math.Cos(angle) * Y;
-        return new Vector2Double(x, y);
+        if (obj is Vector2Int v) return this.Equals(v);
+        return false;
+    }
+
+    /// <summary>
+    /// Checks if both vectors are the same.
+    /// </summary>
+    public bool Equals(Vector2Int other)
+    {
+        return X == other.X && Y == other.Y;
+    }
+
+    /// <summary>
+    /// Gets the hash code of X and Y combined.
+    /// </summary>
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y);
+    }
+
+    public override string ToString()
+    {
+        return $"({X}, {Y})";
     }
 }

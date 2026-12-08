@@ -36,6 +36,7 @@ internal class IndexBuffer : IDisposable
     {
         if (_id == 0) throw new InvalidObjectException("IndexBuffer");
         _graphicsDevice.OpenGL.DeleteBuffer(_id);
+        _id = 0;
         GC.SuppressFinalize(this);
     }
 

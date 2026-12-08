@@ -16,14 +16,15 @@ public class GraphicsDevice
     {
         OpenGL = window.SilkWindow.CreateOpenGL();
         _window = window.SilkWindow;
-        _window.FramebufferResize += OnFramebufferResized;
+        _window.FramebufferResize += OnWindowResized;
         Blend = true;
+        DepthTesting = true;
         UseSrgb = false;
-        UseMultisampling = true;
-        BackfaceCulling = false;
+        UseMultisampling = false;
         OpenGL.CullFace(TriangleFace.Back);
         OpenGL.FrontFace(FrontFaceDirection.Ccw);
         OpenGL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        
     }
 
     
@@ -43,6 +44,26 @@ public class GraphicsDevice
             else
             {
                 OpenGL.Disable(EnableCap.Blend);
+            }
+        }
+    }
+
+    ///<summary>
+    /// Enable or disable depth testing. Defaults as enabled.
+    /// </summary>
+    public bool DepthTesting
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value)
+            {
+                OpenGL.Enable(EnableCap.DepthTest);
+            }
+            else
+            {
+                OpenGL.Disable(EnableCap.DepthTest);
             }
         }
     }
@@ -68,7 +89,7 @@ public class GraphicsDevice
     }
 
     /// <summary>
-    /// Whether to multisample or not. Defaults as used.
+    /// Whether to multisample or not. Defaults as unused.
     /// </summary>
     public bool UseMultisampling
     {
@@ -86,45 +107,52 @@ public class GraphicsDevice
             }
         }
     }
-
-    /// <summary>
-    /// Whether to cull backfaces or not. A backface has clockwise vertex order. Defaults as unused.
-    /// </summary>
-    // TODO: Make this public once the SpriteBatch actually works with this correctly.
-    private bool BackfaceCulling
-    {
-        get;
-        set
-        {
-            field = value;
-            if (value)
-            {
-                OpenGL.Enable(EnableCap.CullFace);
-            }
-            else
-            {
-                OpenGL.Disable(EnableCap.CullFace);
-            }
-        }
-    }
     
     private IWindow _window;
     internal GL OpenGL;
     
     /// <summary>
-    /// Event for when the framebuffer is resized.
+    /// Event for when the framebuffer is resized. This may be due to the window resizing if there is no framebuffer active.
     /// </summary>
     public event Action<Vector2Int>? FramebufferResized;
+    /// <summary>
+    /// Event for when the window's framebuffer is resized.
+    /// </summary>
+    public event Action<Vector2Int>? WindowFramebufferResized;
 
     /// <summary>
-    /// The size of the framebuffer
+    /// The size of the currently active framebuffer
     /// </summary>
-    public Vector2Int FramebufferSize => _window.FramebufferSize.ToLumi();
+    public Vector2Int FramebufferSize => ActiveFramebuffer?.Size ?? WindowFramebufferSize;
+    /// <summary>
+    /// The size of the window's framebuffer
+    /// </summary>
+    public Vector2Int WindowFramebufferSize => _window.FramebufferSize.ToLumi();
 
-    private void OnFramebufferResized(Vector2D<int> framebuffer)
+    /// <summary>
+    /// The currently active framebuffer. If this is null then the current framebuffer belongs to the window.
+    /// </summary>
+    public Framebuffer? ActiveFramebuffer
     {
-        OpenGL.Viewport(0, 0, (uint)framebuffer.X, (uint)framebuffer.Y);
-        FramebufferResized?.Invoke(framebuffer.ToLumi());
+        get;
+        set
+        {
+            field?.Resized -= OnFramebufferResized;
+            field = value;
+            OpenGL.Viewport(0, 0, (uint)FramebufferSize.X, (uint)FramebufferSize.Y);
+            field?.Resized += OnFramebufferResized;
+        }
+    }
+
+    private void OnFramebufferResized(Vector2Int size)
+    {
+        FramebufferResized?.Invoke(FramebufferSize);
+    }
+    private void OnWindowResized(Vector2D<int> size)
+    {
+        OpenGL.Viewport(0, 0, (uint)size.X, (uint)size.Y);
+        WindowFramebufferResized?.Invoke(size.ToLumi());
+        if (ActiveFramebuffer == null) FramebufferResized?.Invoke(size.ToLumi());
     }
     
     /// <summary>

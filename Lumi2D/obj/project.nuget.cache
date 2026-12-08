@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "oRkH/U4Ee28=",
+  "dgSpecHash": "JGQHFjC7pk8=",
   "success": true,
   "projectFilePath": "C:\\Users\\lerpm\\RiderProjects\\Lumi2D\\Lumi2D\\Lumi2D.csproj",
   "expectedPackageFiles": [
@@ -16,7 +16,7 @@
     "C:\\Users\\lerpm\\.nuget\\packages\\silk.net.windowing\\2.23.0\\silk.net.windowing.2.23.0.nupkg.sha512",
     "C:\\Users\\lerpm\\.nuget\\packages\\silk.net.windowing.common\\2.23.0\\silk.net.windowing.common.2.23.0.nupkg.sha512",
     "C:\\Users\\lerpm\\.nuget\\packages\\silk.net.windowing.glfw\\2.23.0\\silk.net.windowing.glfw.2.23.0.nupkg.sha512",
-    "C:\\Users\\lerpm\\.nuget\\packages\\stbimagesharp\\2.30.15\\stbimagesharp.2.30.15.nupkg.sha512",
+    "C:\\Users\\lerpm\\.nuget\\packages\\stbimagesharp\\2.30.16\\stbimagesharp.2.30.16.nupkg.sha512",
     "C:\\Users\\lerpm\\.nuget\\packages\\ultz.native.glfw\\3.4.0\\ultz.native.glfw.3.4.0.nupkg.sha512"
   ],
   "logs": []

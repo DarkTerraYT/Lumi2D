@@ -20,9 +20,13 @@ public struct Sampler(TextureFilter filter, TextureWrap wrap)
     public TextureWrap Wrap = wrap;
     
     /// <summary>
-    /// The default sampler. Linear downscaling and nearest neighbor upscaling with texture wrapping.
+    /// The default sampler. Linear scaling without texture wrapping.
     /// </summary>
-    public static Sampler Default => new Sampler(TextureFilter.MinLinearMagNearest, TextureWrap.Wrap);
+    public static Sampler Default => new Sampler(TextureFilter.Linear, TextureWrap.Clamp);
+    /// <summary>
+    /// The default sampler. Nearest scaling to preserve sharpness of pixels and no texture wrapping.
+    /// </summary>
+    public static Sampler PixelDefault => new Sampler(TextureFilter.Nearest, TextureWrap.Clamp);
 
     internal void Apply(GraphicsDevice graphicsDevice)
     {

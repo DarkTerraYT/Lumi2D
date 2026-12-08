@@ -1,11 +1,12 @@
-﻿using Silk.NET.Maths;
+﻿using System.Diagnostics.CodeAnalysis;
+using Silk.NET.Maths;
 
 namespace Lumi2D.Core.Math;
 
 /// <summary>
 /// Represents a 2D vector where each component is a double
 /// </summary>
-public struct Vector2Double(double x, double y)
+public struct Vector2Double(double x, double y) : IEquatable<Vector2Double>
 {
     /// <summary>
     /// The X component
@@ -101,6 +102,41 @@ public struct Vector2Double(double x, double y)
     public static Vector2Double operator - (double a, Vector2Double b) => new Vector2Double(a - b.X, a - b.Y);
 
     /// <summary>
+    /// Checks equality between two vectors.
+    /// </summary>
+    public static bool operator == (Vector2Double a, Vector2Double b) => a.Equals(b);
+
+    /// <summary>
+    /// Checks unequality between two vectors.
+    /// </summary>
+    public static bool operator !=(Vector2Double a, Vector2Double b) => !(a == b);
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public override bool Equals([NotNullWhen(true)] object? obj)
+    {
+        if (obj is Vector2Double v) return this.Equals(v);
+        return false;
+    }
+
+    /// <summary>
+    /// Checks if both vectors are the same.
+    /// </summary>
+    public bool Equals(Vector2Double other)
+    {
+        return System.Math.Abs(X - other.X) < 0.000000000000001 && System.Math.Abs(Y - other.Y) < 0.000000000000001;
+    }
+
+    /// <summary>
+    /// Gets the hash code of X and Y combined.
+    /// </summary>
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y);
+    }
+
+    /// <summary>
     /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.
     /// </summary>
     /// <returns>The rotated vector.</returns>
@@ -109,5 +145,10 @@ public struct Vector2Double(double x, double y)
         double x = System.Math.Cos(angle) * X - System.Math.Sin(angle) * Y;
         double y = System.Math.Sin(angle) * X + System.Math.Cos(angle) * Y;
         return new Vector2Double(x, y);
+    }
+
+    public override string ToString()
+    {
+        return $"({X}, {Y})";
     }
 }

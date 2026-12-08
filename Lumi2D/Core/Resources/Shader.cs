@@ -6,7 +6,8 @@ using Silk.NET.OpenGL;
 namespace Lumi2D.Core.Resources;
 
 /// <summary>
-/// Contains a vertex and fragment shader. You cannot currently use your own shaders, but that functionality will come later.
+/// Contains a vertex and fragment shader for use with drawing.<br/>
+/// 
 /// </summary>
 public class Shader
 {

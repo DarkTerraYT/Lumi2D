@@ -36,6 +36,7 @@ internal class VertexBuffer<T> : IDisposable where T : unmanaged
     {
         if (_id == 0) throw new InvalidObjectException("VertexBuffer");
         _graphicsDevice.OpenGL.DeleteBuffer(_id);
+        _id = 0;
         GC.SuppressFinalize(this);
     }
 

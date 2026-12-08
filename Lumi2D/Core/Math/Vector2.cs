@@ -1,4 +1,5 @@
-﻿using Silk.NET.Maths;
+﻿using System.Diagnostics.CodeAnalysis;
+using Silk.NET.Maths;
 
 namespace Lumi2D.Core.Math;
 
@@ -102,6 +103,42 @@ public struct Vector2(float x, float y)
     public static Vector2 operator - (float a, Vector2 b) => new Vector2(a - b.X, a - b.Y);
 
     /// <summary>
+    /// Checks equality between two vectors.
+    /// </summary>
+    public static bool operator == (Vector2 a, Vector2 b) => a.Equals(b);
+
+    /// <summary>
+    /// Checks unequality between two vectors.
+    /// </summary>
+    public static bool operator !=(Vector2 a, Vector2 b) => !(a == b);
+
+    /// <summary>
+    /// <inheritdoc/>
+    /// </summary>
+    public override bool Equals([NotNullWhen(true)] object? obj)
+    {
+        if (obj is Vector2Double v) return this.Equals(v);
+        return false;
+    }
+
+    /// <summary>
+    /// Checks if both vectors are the same.
+    /// </summary>
+    public bool Equals(Vector2 other)
+    {
+        return System.MathF.Abs(X - other.X) < 0.000000000000001f && System.MathF.Abs(Y - other.Y) < 0.000000000000001f;
+    }
+
+    /// <summary>
+    /// Gets the hash code of X and Y combined.
+    /// </summary>
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y);
+    }
+
+
+    /// <summary>
     /// Rotate the vector by angle radians. Does not modify this vector, but returns a new one.
     /// </summary>
     /// <returns>The rotated vector.</returns>
@@ -110,5 +147,10 @@ public struct Vector2(float x, float y)
         float x = MathF.Cos(angle) * X - MathF.Sin(angle) * Y;
         float y = MathF.Sin(angle) * X + MathF.Cos(angle) * Y;
         return new Vector2(x, y);
+    }
+
+    public override string ToString()
+    {
+        return $"({X}, {Y})";
     }
 }

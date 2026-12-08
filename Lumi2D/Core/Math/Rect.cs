@@ -38,7 +38,7 @@ public struct Rect(float left, float right, float top, float bottom)
     /// <summary>
     /// The size of the rect. 
     /// </summary>
-    public Vector2 Size  => new Vector2(Width, Height);
+    public Vector2 Size => new Vector2(Width, Height);
     /// <summary>
     /// The top left position of the rect.
     /// </summary>

@@ -16,12 +16,14 @@ public class Camera2D
     /// <summary>
     /// Create a Camera with the provided zoom, offset, target and rotation.
     /// </summary>
-    public Camera2D(float zoom, Vector2 offset, Vector2 target, float rotation)
+    public Camera2D(float zoom, Vector2 offset, Vector2 target, float rotation, float? orthographicHeight = null, Vector2? screenOrigin = null)
     {
         Zoom = zoom;
         Offset = offset;
         Target = target;
         Rotation = rotation;
+        OrthographicHeight = orthographicHeight;
+        ScreenOrigin = screenOrigin ?? Vector2.Zero;
     }
 
     /// <summary>
@@ -39,6 +41,34 @@ public class Camera2D
     public Vector2 Target { get; set; } = Vector2.Zero;
 
     /// <summary>
+    /// The height of the projection. Set to null to default to the window's height. Default value is null.
+    /// </summary>
+    public float? OrthographicHeight = null;
+
+    /// <summary>
+    /// The maximum depth of sprites. By default, this is one.
+    /// </summary>
+    public float MaxDepth = 1.0f;
+
+    /// <summary>
+    /// If this is true then vertex positions will be in clip space (-1 -> 1 in all 3 axis), which is what the projection matrix transforms vertex positions into. To learn more about NDC see <see href="https://learnopengl.com/Getting-started/Coordinate-Systems"/>.<br/>
+    /// You should usually have this set to false.
+    /// </summary>
+    public bool NoProjection = false;
+    
+    /// <summary>
+    /// Where on the screen 0,0 is. Vector2.Zero is the top left and Vector2.One is the bottom right.
+    /// </summary>
+    public Vector2 ScreenOrigin = Vector2.Zero;
+
+    /* TODO: Implement this.
+    /// <summary>
+    /// Where or not +Y means up or down. By default, this is false meaning -Y is up.
+    /// </summary>
+    public bool PositiveUp = false;
+    */
+    
+    /// <summary>
     /// How much to rotate the camera on the z axis (roll) in degrees.
     /// </summary>
     public float Rotation
@@ -47,7 +77,37 @@ public class Camera2D
         set => field = value % 360.0f;
     }
 
-    internal Matrix4X4<float> GetMatrix()
+    public Vector2 ScreenToWorld(Vector2 screenPosition, Vector2 screenSize)
+    {
+        float ndcX = 2 * screenPosition.X / screenSize.X - 1;
+        float ndcY = 1 - 2 * screenPosition.Y / screenSize.Y;
+
+        Matrix4X4<float> view = GetViewMatrix();
+        Matrix4X4<float> projection = GetProjectionMatrix(screenSize.Y, screenSize.X / screenSize.Y);
+
+        Matrix4X4.Invert(view, out view);
+        Matrix4X4.Invert(projection, out projection);
+
+        Vector4D<float> point = Vector4D.Transform(new Vector4D<float>(ndcX, ndcY, 0, 1), projection);
+        point = Vector4D.Transform(point, view);
+        
+        return new Vector2(point.X / point.W, point.Y / point.W);
+    }
+
+    public Vector2 WorldToScreen(Vector2 worldPosition, Vector2 screenSize)
+    {
+        Matrix4X4<float> view = GetViewMatrix();
+        Matrix4X4<float> projection = GetProjectionMatrix(screenSize.Y, screenSize.X / screenSize.Y);
+        Vector4D<float> point = Vector4D.Transform(new Vector4D<float>(worldPosition.X, worldPosition.Y, 0, 1), view);
+        point = Vector4D.Transform(point, projection);
+        
+        float ndcX = point.X / point.W;
+        float ndcY = point.Y / point.W;
+        
+        return new Vector2((ndcX + 1) / 2 * screenSize.X, (1 - ndcY) / 2 * screenSize.Y);
+    }
+    
+    internal Matrix4X4<float> GetViewMatrix()
     {
         Matrix4X4<float> origin = Matrix4X4.CreateTranslation(-Target.X, -Target.Y, 0.0f);
         Matrix4X4<float> rotation = Matrix4X4.CreateFromYawPitchRoll(0, 0, float.DegreesToRadians(Rotation));
@@ -55,5 +115,14 @@ public class Camera2D
         Matrix4X4<float> translation = Matrix4X4.CreateTranslation(Offset.X, Offset.Y, 0.0f);
         
         return translation * rotation * zoom * origin;
+    }
+
+    internal Matrix4X4<float> GetProjectionMatrix(float windowHeight, float aspectRatio)
+    {
+        if (NoProjection) return Matrix4X4<float>.Identity;
+        float height = OrthographicHeight.GetValueOrDefault(windowHeight);
+        float width = height * aspectRatio;
+        return Matrix4X4.CreateOrthographicOffCenter(-width * ScreenOrigin.X, width * (1 - ScreenOrigin.X),
+            height * (1 - ScreenOrigin.Y), -height * ScreenOrigin.Y, -1, 1);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using Lumi2D.Core.Internal.OpenGL;
 using Lumi2D.Core.Math;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -30,8 +31,6 @@ public class Texture2D
     /// </summary>
     public Vector2Int Size => new(Width, Height);
     
-    private TextureUnit _textureUnit;
-    
     /// <summary>
     /// Create a texture with the file data.
     /// </summary>
@@ -39,7 +38,6 @@ public class Texture2D
     /// <param name="data">The file data.</param>
     public Texture2D(GraphicsDevice graphicsDevice, byte[] data)
     {
-        _textureUnit = TextureUnit.Texture0;
         _graphicsDevice = graphicsDevice;
         _id = _graphicsDevice.OpenGL.GenTexture();
         SetData(data);
@@ -62,19 +60,31 @@ public class Texture2D
         Height = result.Height;
         Unbind();
     }
+
+    private int _textureUnit = 0;
     
-    internal void Bind()
+    internal void Bind(int textureUnit = 0)
     {
-        _graphicsDevice.OpenGL.ActiveTexture(_textureUnit);
+        ValidationHelper.CheckValidTextureUnitElseThrow(_graphicsDevice.OpenGL, textureUnit);
+        _textureUnit = textureUnit;
+        _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0 + _textureUnit);
         _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, _id);
+        Sampler.Apply(_graphicsDevice);
+        _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
     }
 
     internal void Unbind()
     {
-        _graphicsDevice.OpenGL.ActiveTexture(_textureUnit);
+        _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0 + _textureUnit);
         _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, 0);
+        _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
     }
 
+    /// <summary>
+    /// Describes how this texture will be sampled.
+    /// </summary>
+    public Sampler Sampler = Sampler.Default;
+    
     /// <summary>
     /// Load a texture from a file.
     /// </summary>
@@ -82,6 +92,7 @@ public class Texture2D
     /// <param name="filename">The file location of your texture</param>
     public static Texture2D FromFile(GraphicsDevice graphicsDevice, string filename)
     {
-        return new Texture2D(graphicsDevice, File.ReadAllBytes(filename));
+        Texture2D tex = new Texture2D(graphicsDevice, File.ReadAllBytes(filename));
+        return tex;
     }
 }

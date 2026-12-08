@@ -7,6 +7,7 @@ using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
+using Framebuffer = Lumi2D.Core.Resources.Framebuffer;
 using Sampler = Lumi2D.Core.Resources.Sampler;
 using Shader = Lumi2D.Core.Resources.Shader;
 
@@ -17,15 +18,30 @@ namespace Lumi2D.Core;
 /// </summary>
 public class SpriteBatch : IDisposable
 {
-    private class Batch<T> : IDisposable
+    private interface IBatch : IDisposable
+    {
+        void Draw();
+        void UpdateBuffers();
+        void Clear();
+        
+        float Depth { get; set; }
+        Texture2D? Texture { get; set; }
+        Shader? Shader { get; set; }
+        bool IsTextured { get; }
+    }
+    
+    private class Batch<T> : IBatch
         where T : unmanaged
     {
-        public Batch(GraphicsDevice graphicsDevice, VertexLayoutElement[] layout)
+        public Batch(GraphicsDevice graphicsDevice, VertexLayoutElement[] layout, Texture2D? texture = null, Shader? shader = null)
         {
             _graphicsDevice = graphicsDevice;
             _vertexBuffer = new VertexBuffer<T>(graphicsDevice, [], true);
             _indexBuffer = new IndexBuffer(graphicsDevice, [], true);
             _vertexArray = new VertexArray<T>(graphicsDevice, layout, _vertexBuffer, _indexBuffer);
+            Texture = texture;
+            Shader = shader;
+            IsTextured = texture != null;
         }
         
         private GraphicsDevice _graphicsDevice;
@@ -37,9 +53,12 @@ public class SpriteBatch : IDisposable
         private VertexArray<T> _vertexArray;
         private VertexBuffer<T> _vertexBuffer;
         private IndexBuffer _indexBuffer;
-        
+
+        private bool _empty = true;
+
         public void Draw()
         {
+            if (_empty) return;
             _vertexArray.Bind();
             _indexBuffer.Bind();
             unsafe
@@ -52,6 +71,7 @@ public class SpriteBatch : IDisposable
         {
             _vertexBuffer.SetData(Vertices.ToArray());
             _indexBuffer.SetData(Indices.ToArray());
+            _empty = CurrentIndex == 0;
         }
 
         public void Clear()
@@ -60,6 +80,11 @@ public class SpriteBatch : IDisposable
             Indices.Clear();
             CurrentIndex = 0;
         }
+
+        public float Depth { get; set; }
+        public Texture2D? Texture { get; set; }
+        public Shader? Shader { get; set; }
+        public bool IsTextured { get; }
 
         public void Dispose()
         {
@@ -72,12 +97,12 @@ public class SpriteBatch : IDisposable
     
     private static readonly VertexLayoutElement[] ColorVertexElements =
     [
-        new VertexLayoutElement(false, VertexAttribPointerType.Float, 2),
+        new VertexLayoutElement(false, VertexAttribPointerType.Float, 3),
         new VertexLayoutElement(false, VertexAttribPointerType.Float, 4),
     ];
     private static readonly VertexLayoutElement[] TextureVertexElements =
     [
-        new VertexLayoutElement(false, VertexAttribPointerType.Float, 2),
+        new VertexLayoutElement(false, VertexAttribPointerType.Float, 3),
         new VertexLayoutElement(false, VertexAttribPointerType.Float, 2),
         new VertexLayoutElement(false, VertexAttribPointerType.Float, 4),
     ];
@@ -85,7 +110,7 @@ public class SpriteBatch : IDisposable
     private const string VertexShaderTextured = @"
 #version 330 core
 
-layout(location = 0) in vec2 position;
+layout(location = 0) in vec3 position;
 layout(location = 1) in vec2 vUv;
 layout(location = 2) in vec4 vColor;
 
@@ -97,8 +122,8 @@ out vec4 fColor;
 
 void main()
 {
-    gl_Position = projection * view * vec4(position, 0, 1);
-    uv = 1 - vUv;
+    gl_Position = projection * view * vec4(position, 1);
+    uv = vUv;
     fColor = vColor;
 }
 ";
@@ -109,19 +134,19 @@ void main()
 in vec2 uv;
 in vec4 fColor;
 
-uniform sampler2D uTexture;
+uniform sampler2D texture0;
 
 out vec4 outColor;
 
 void main()
 {
-    outColor = texture(uTexture, uv) * fColor;
+    outColor = texture(texture0, uv) * fColor;
 }
 ";
     private const string VertexShader = @"
 #version 330 core
 
-layout(location = 0) in vec2 position;
+layout(location = 0) in vec3 position;
 layout(location = 1) in vec4 vColor;
 
 uniform mat4 projection;
@@ -131,7 +156,7 @@ out vec4 fColor;
 
 void main()
 {
-    gl_Position = projection * view * vec4(position, 0, 1);
+    gl_Position = projection * view * vec4(position, 1);
     fColor = vColor;
 }
 ";
@@ -154,10 +179,9 @@ void main()
 
     private bool _isStarted;
     
-    private Dictionary<uint, Batch<VertexPositionTexCoordColor>> _batches = [];
-    private Queue<Batch<VertexPositionTexCoordColor>> _batchPool = [];
-    
-    private Dictionary<uint, Texture2D> _textures = [];
+    private Queue<IBatch> _batchPool = [];
+    private Queue<IBatch> _texturedBatchPool = [];
+    private List<IBatch> _batches = [];
         
     /// <summary>
     /// The camera used when drawing. Can be null
@@ -173,68 +197,115 @@ void main()
         _graphicsDevice = graphicsDevice;
         _shader = new Shader(graphicsDevice, VertexShader, FragmentShader);
         _textureShader = new Shader(graphicsDevice, VertexShaderTextured, FragmentShaderTextured);
-        _colorBatch = new Batch<VertexPositionColor>(_graphicsDevice, ColorVertexElements);
     }
 
-    private Batch<VertexPositionTexCoordColor> GetBatch(uint texId)
+    private IBatch? _currentBatch = null;
+    
+    private void ClearBatches()
     {
-        if (!_batches.TryGetValue(texId, out Batch<VertexPositionTexCoordColor>? batch))
+        if (_currentBatch != null)
         {
-            if (_batchPool.Count > 0)
+            _batches.Add(_currentBatch);
+            _currentBatch = null;
+        }
+        foreach (var batch in _batches.OrderBy(b => b.Depth))
+        {
+            if (!batch.IsTextured)
             {
-                batch = _batchPool.Dequeue();
-                _batches.Add(texId, batch);
+                _batchPool.Enqueue(batch);
             }
             else
             {
-                batch = new Batch<VertexPositionTexCoordColor>(_graphicsDevice, TextureVertexElements);
-                _batches.Add(texId, batch);
+                _texturedBatchPool.Enqueue(batch);
             }
-        }
-        
-        return batch;
-    }
-
-    private Batch<VertexPositionColor> _colorBatch;
-
-    private void ClearBatches()
-    {
-        _colorBatch.Clear();
-        foreach (var batch in _batches.Values)
-        {
             batch.Clear();
-            _batchPool.Enqueue(batch);
         }
     }
 
-    private void PrepareShader(Vector2Int size, Shader shader)
+    private void PrepareShader(Vector2 size, Shader shader)
     {
         shader.Use();
-        shader.SetUniform("projection", Matrix4X4.CreateOrthographicOffCenter(0, size.X, size.Y, 0, -1.0f, 1.0f));
-        shader.SetUniform("view", Camera?.GetMatrix() ?? Matrix4X4<float>.Identity);
+        shader.SetUniform("projection", Camera?.GetProjectionMatrix(size.Y, size.X / size.Y) ?? Matrix4X4.CreateOrthographicOffCenter(0, size.X, size.Y, 0, -1.0f, 1.0f));
+        shader.SetUniform("view", Camera?.GetViewMatrix() ?? Matrix4X4<float>.Identity);
     }
-
-    private Sampler _sampler = Sampler.Default;
     
     /// <summary>
     /// Prepares the sprite batch to create new mesh data.
     /// </summary>
-    /// <param name="sampler">The texture sampler to use. If null, uses the previously set sampler.</param>
-    public void Start(Sampler? sampler = null)
+    /// <param name="clearDepth">Whether to reset depth to 0.</param>
+    public void Start(bool clearDepth = true)
     {
         if (_isStarted) return;   
         _isStarted = true;
-        if (sampler != null)
-        {
-            _sampler = sampler.Value;
-        }
-        _textures.Clear();
         _batches.Clear();
+        if (clearDepth) SetDepth(0);
     }
 
     private void CheckStateOrThrow()
     {
         if (!_isStarted) throw new InvalidOperationException("Cannot draw with SpriteBatch before calling Start!");
+    }
+
+    /// <summary>
+    /// The current depth of the sprite. The minimum depth of a sprite is 0 and the maximum is defined by the currently set <see cref="Camera"/> or 1.0 if null.
+    /// </summary>
+    public float Depth { get; private set; } = 0;
+
+    /// <summary>
+    /// The increase of depth after drawing a sprite.
+    /// </summary>
+    public float DepthPerSprite = 0.0001f;
+
+    /// <summary>
+    /// Sets the depth to the provided value. If the new value is less than <see cref="Depth"/> then a new draw call will be used.
+    /// </summary>
+    /// <param name="depth">the new depth</param>
+    public void SetDepth(float depth)
+    {
+        if (depth < Depth && _currentBatch != null)
+        {
+            _currentBatch.Depth = depth;
+            _batches.Add(_currentBatch);
+            _currentBatch = null;
+        }
+        Depth = depth;
+    }
+    
+    private void GetBatch(Texture2D? texture, Shader? shader)
+    {
+        if (_currentBatch != null)
+        {
+            if (_currentBatch.Texture == texture && _currentBatch.Shader == shader) return;
+            _currentBatch.Depth = Depth;
+            _batches.Add(_currentBatch);
+            _currentBatch = null;
+        }
+
+        if (texture != null)
+        {
+            if (_texturedBatchPool.TryDequeue(out IBatch? batch))
+            {
+                _currentBatch = batch;
+                _currentBatch.Texture = texture;
+                _currentBatch.Shader = shader;
+            }
+            else
+            {
+                _currentBatch = new Batch<VertexPositionTexCoordColor>(_graphicsDevice, TextureVertexElements, texture, shader);
+            }
+        }
+        else
+        {
+            if (_batchPool.TryDequeue(out IBatch? batch))
+            {
+                _currentBatch = batch;
+                _currentBatch.Shader = shader;
+            }
+            else
+            {
+                _currentBatch = new Batch<VertexPositionColor>(_graphicsDevice, ColorVertexElements, texture, shader);
+            }
+        }
     }
     
     /// <summary>
@@ -243,36 +314,47 @@ void main()
     /// <param name="position">The top-left position</param>
     /// <param name="size">The size of the rectangle</param>
     /// <param name="color">The color of the rectangle</param>
-    public void DrawRect(Vector2Int position, Vector2Int size, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawRect(Vector2 position, Vector2 size, Color color, Shader? shader = null)
     {
         CheckStateOrThrow();
+        GetBatch(null, shader);        
+
+        Batch<VertexPositionColor>? batch = _currentBatch as Batch<VertexPositionColor>;
+        if (batch == null)
+        {
+            throw new Exception("Failed to cast batch!");
+        }
         
         Vector4D<float> colorVector = color.ToVector4();
         
-        _colorBatch.Vertices.AddRange(
-            new VertexPositionColor(new Vector2D<float>(position.X, position.Y), colorVector),
-            new VertexPositionColor(new Vector2D<float>(position.X, position.Y + size.Y), colorVector),
-            new  VertexPositionColor(new Vector2D<float>(position.X + size.X, position.Y + size.Y), colorVector),
-            new  VertexPositionColor(new Vector2D<float>(position.X + size.X, position.Y), colorVector)
+        batch.Vertices.AddRange(
+            new VertexPositionColor(new Vector3D<float>(position.X, position.Y, Depth), colorVector),
+            new VertexPositionColor(new Vector3D<float>(position.X,          position.Y + size.Y, Depth), colorVector),
+            new VertexPositionColor(new Vector3D<float>(position.X + size.X, position.Y + size.Y, Depth), colorVector),
+            new VertexPositionColor(new Vector3D<float>(position.X + size.X, position.Y, Depth), colorVector)
             );
 
-        uint i1 =  _colorBatch.CurrentIndex++; // 0
-        uint i2 = _colorBatch.CurrentIndex++; // 1
-        uint i3 = _colorBatch.CurrentIndex++; // 2
-        uint i4 = _colorBatch.CurrentIndex++; // 3
+        uint i1 =  batch.CurrentIndex++; // 0
+        uint i2 = batch.CurrentIndex++; // 1
+        uint i3 = batch.CurrentIndex++; // 2
+        uint i4 = batch.CurrentIndex++; // 3
         
-        _colorBatch.Indices.AddRange(
+        batch.Indices.AddRange(
             i1, i2, i3,
             i3, i4, i1);
+        
+        Depth += DepthPerSprite;
     }
     /// <summary>
     /// Draws a rectangle using the provided rect and color.
     /// </summary>
     /// <param name="rect">The rect to draw</param>
     /// <param name="color">The color of the rectangle</param>
-    public void DrawRect(Rect rect, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawRect(Rect rect, Color color, Shader? shader = null)
     {
-        DrawRect(rect.Position, rect.Size, color);
+        DrawRect(rect.Position, rect.Size, color, shader);
     }
 
     /// <summary>
@@ -282,19 +364,29 @@ void main()
     /// <param name="vertex2">Position of the second vertex</param>
     /// <param name="vertex3">Position of the third vertex</param>
     /// <param name="color">The triangle color</param>
-    public void DrawTriangle(Vector2Int vertex1, Vector2Int vertex2, Vector2Int vertex3, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTriangle(Vector2 vertex1, Vector2 vertex2, Vector2 vertex3, Color color, Shader? shader = null)
     {
         CheckStateOrThrow();
-        _colorBatch.Vertices.AddRange(
-            new VertexPositionColor(vertex1.Silk.As<float>(), color.ToVector4()),
-            new VertexPositionColor(vertex2.Silk.As<float>(), color.ToVector4()),
-            new VertexPositionColor(vertex3.Silk.As<float>(), color.ToVector4())
+        GetBatch(null, shader);        
+        
+        Batch<VertexPositionColor>? batch = _currentBatch as Batch<VertexPositionColor>;
+        if (batch == null)
+        {
+            throw new Exception("Failed to cast batch!");
+        }
+        batch.Vertices.AddRange(
+            new VertexPositionColor(new Vector3D<float>(vertex1.Silk.As<float>(), Depth), color.ToVector4()),
+            new VertexPositionColor(new Vector3D<float>(vertex2.Silk.As<float>(), Depth), color.ToVector4()),
+            new VertexPositionColor(new Vector3D<float>(vertex3.Silk.As<float>(), Depth), color.ToVector4())
             );
-        _colorBatch.Indices.AddRange(
-            _colorBatch.CurrentIndex++,
-            _colorBatch.CurrentIndex++,
-            _colorBatch.CurrentIndex++
+        batch.Indices.AddRange(
+            batch.CurrentIndex++,
+            batch.CurrentIndex++,
+            batch.CurrentIndex++
             );
+        
+        Depth += DepthPerSprite;
     }
 
     /// <summary>
@@ -303,10 +395,11 @@ void main()
     /// <param name="center">Center position of the circle</param>
     /// <param name="radius">radius in pixels of the circle</param>
     /// <param name="color">The color of the circle</param>
-    public void DrawCircle(Vector2 center, float radius, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawCircle(Vector2 center, float radius, Color color, Shader? shader = null)
     {
         // TODO: Figure out how to use the more efficient technique of rendering circles by discarding fragments while still in the same draw call
-        DrawPolygon(center, radius, 256, color);
+        DrawPolygon(center, radius, 256, color, shader);
     }
     
     /// <summary>
@@ -316,9 +409,10 @@ void main()
     /// <param name="radius">The radius of the polygon</param>
     /// <param name="sides">The number of sides the polygon has</param>
     /// <param name="color">The polygon color</param>
-    public void DrawPolygon(Vector2 center, float radius, int sides, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawPolygon(Vector2 center, float radius, int sides, Color color, Shader? shader = null)
     {
-        DrawPolygon(center, radius, sides, 0, color);
+        DrawPolygon(center, radius, sides, 0, color, shader);
     }
 
     /// <summary>
@@ -329,14 +423,22 @@ void main()
     /// <param name="sides">The number of sides the polygon has</param>
     /// <param name="rotation">The rotation of the polygon</param>
     /// <param name="color">The polygon color</param>
+    /// <param name="shader">The custom shader to use for this texture.</param>
     // TODO: Make this better by using sides-2 triangles instead of sides triangles
-    public void DrawPolygon(Vector2 center, float radius, int sides, float rotation, Color color)
+    public void DrawPolygon(Vector2 center, float radius, int sides, float rotation, Color color, Shader? shader = null)
     {
         if (sides < 3) throw new ArgumentOutOfRangeException(nameof(sides));
         CheckStateOrThrow();
+        GetBatch(null, shader);
+        
+        Batch<VertexPositionColor>? batch = _currentBatch as Batch<VertexPositionColor>;
+        if (batch == null)
+        {
+            throw new Exception("Failed to cast batch!");
+        }
 
         Vector4D<float> colorVector = color.ToVector4();
-        _colorBatch.Vertices.Add(new VertexPositionColor(center.Silk.As<float>(), colorVector));
+        batch.Vertices.Add(new VertexPositionColor(new Vector3D<float>(center.Silk.As<float>(), Depth), colorVector));
         
         float angle = float.DegreesToRadians(360.0f / sides);
         float rotationRads = float.DegreesToRadians(rotation);
@@ -347,24 +449,25 @@ void main()
             float x = MathF.Cos(currentAngle) * radius;
             float y = MathF.Sin(currentAngle) * radius;
             
-            _colorBatch.Vertices.Add(new VertexPositionColor((new Vector2(x, y).Rotate(rotationRads) + center).Silk, colorVector));
+            batch.Vertices.Add(new VertexPositionColor(new Vector3D<float>((new Vector2(x, y).Rotate(rotationRads) + center).Silk, Depth), colorVector));
             
             currentAngle += angle;
         }
 
-        uint oldIndex = _colorBatch.CurrentIndex;
+        uint oldIndex = batch.CurrentIndex;
         
         for (int i = 0; i < sides; i++)
         {
-            uint i1 = ++_colorBatch.CurrentIndex;
+            uint i1 = ++batch.CurrentIndex;
             uint i2 = i1 + 1;
             if (i2 > sides) i2 = 1;
-            _colorBatch.Indices.AddRange([
+            batch.Indices.AddRange([
                 0, i1, i2
             ]);
         }
         
-        _colorBatch.CurrentIndex = oldIndex + (uint)sides + 1;
+        batch.CurrentIndex = oldIndex + (uint)sides + 1;
+        Depth += DepthPerSprite;
     }
 
     /// <summary>
@@ -372,9 +475,10 @@ void main()
     /// </summary>
     /// <param name="position">Top-left position of the quad</param>
     /// <param name="texture">The texture on the quad</param>
-    public void DrawTexture(Vector2Int position, Texture2D texture)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTexture(Vector2 position, Texture2D texture, Shader? shader = null)
     {
-        DrawTexture(position, texture, Color.White);
+        DrawTexture(position, texture, Color.White, shader);
     }
 
     /// <summary>
@@ -383,32 +487,9 @@ void main()
     /// <param name="position">Top-left position of the quad</param>
     /// <param name="texture">The texture on the quad</param>
     /// <param name="color">The tint of the texture</param>
-    public void DrawTexture(Vector2Int position, Texture2D texture, Color color)
-    {
-        CheckStateOrThrow();
-        
-        Vector2Int size = texture.Size;
-        Batch<VertexPositionTexCoordColor> batch = GetBatch(texture.TextureId);
-        Vector4D<float> colorVector = color.ToVector4();
-        
-        batch.Vertices.AddRange(
-            new VertexPositionTexCoordColor(new Vector2D<float>(position.X, position.Y), Vector2D<float>.UnitY, colorVector),
-            new VertexPositionTexCoordColor(new Vector2D<float>(position.X, position.Y + size.Y), Vector2D<float>.Zero, colorVector),
-            new  VertexPositionTexCoordColor(new Vector2D<float>(position.X + size.X, position.Y + size.Y), Vector2D<float>.UnitX, colorVector),
-            new  VertexPositionTexCoordColor(new Vector2D<float>(position.X + size.X, position.Y), Vector2D<float>.One, colorVector)
-        );
-
-        uint i1 = batch.CurrentIndex++; // 0
-        uint i2 = batch.CurrentIndex++; // 1
-        uint i3 = batch.CurrentIndex++; // 2
-        uint i4 = batch.CurrentIndex++; // 3
-        
-        batch.Indices.AddRange(
-            i1, i2, i3,
-            i3, i4, i1);
-        
-        _textures.TryAdd(texture.TextureId, texture);
-    }
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTexture(Vector2 position, Texture2D texture, Color color, Shader? shader = null) =>
+        DrawTexture(position, texture, texture.Size, color, shader);
 
     /// <summary>
     /// Draws a texture to the screen in the provided quad with the provided tint.
@@ -416,9 +497,10 @@ void main()
     /// <param name="rect">The rect to draw in</param>
     /// <param name="texture">The texture to draw</param>
     /// <param name="color">The tint of the texture</param>
-    public void DrawTexture(Rect rect, Texture2D texture, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTexture(Rect rect, Texture2D texture, Color color, Shader? shader = null)
     {
-        DrawTexture(rect.Position, texture, rect.Size, color);
+        DrawTexture(rect.Position, texture, rect.Size, color, shader);
     }
 
     /// <summary>
@@ -428,9 +510,10 @@ void main()
     /// <param name="texture">The texture to draw</param>
     /// <param name="sample">The section of the texture to draw</param>
     /// <param name="color">The tint of the texture</param>
-    public void DrawTexture(Rect rect, Texture2D texture, Rect sample, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTexture(Rect rect, Texture2D texture, Rect sample, Color color, Shader? shader = null)
     {
-        DrawTexture(rect.Position, texture, rect.Size, sample, color);
+        DrawTexture(rect.Position, texture, rect.Size, sample, color, shader);
     }
 
     /// <summary>
@@ -440,31 +523,8 @@ void main()
     /// <param name="texture">The texture to draw</param>
     /// <param name="size">The size of the quad to draw on</param>
     /// <param name="color">The tint of the texture</param>
-    public void DrawTexture(Vector2Int position, Texture2D texture, Vector2 size, Color color)
-    {
-        CheckStateOrThrow();
-        
-        Batch<VertexPositionTexCoordColor> batch = GetBatch(texture.TextureId);
-        Vector4D<float> colorVector = color.ToVector4();
-        
-        batch.Vertices.AddRange(
-            new VertexPositionTexCoordColor(new Vector2D<float>(position.X, position.Y), Vector2D<float>.UnitY, colorVector),
-            new VertexPositionTexCoordColor(new Vector2D<float>(position.X, position.Y + size.Y), Vector2D<float>.Zero, colorVector),
-            new  VertexPositionTexCoordColor(new Vector2D<float>(position.X + size.X, position.Y + size.Y), Vector2D<float>.UnitX, colorVector),
-            new  VertexPositionTexCoordColor(new Vector2D<float>(position.X + size.X, position.Y), Vector2D<float>.One, colorVector)
-        );
-
-        uint i1 = batch.CurrentIndex++; // 0
-        uint i2 = batch.CurrentIndex++; // 1
-        uint i3 = batch.CurrentIndex++; // 2
-        uint i4 = batch.CurrentIndex++; // 3
-        
-        batch.Indices.AddRange(
-            i1, i2, i3,
-            i3, i4, i1);
-        
-        _textures.TryAdd(texture.TextureId, texture);
-    }
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTexture(Vector2 position, Texture2D texture, Vector2 size, Color color, Shader? shader = null) => DrawTexture(position, texture, size, new Rect(Vector2.Zero, texture.Size), color, shader);
     
     /// <summary>
     /// Draws a texture to the screen in the provided quad with the provided tint in the area of the texture specified
@@ -474,21 +534,29 @@ void main()
     /// <param name="size">The size of the quad to draw on</param>
     /// <param name="sample">The section of the texture to draw</param>
     /// <param name="color">The tint of the texture</param>
-    public void DrawTexture(Vector2Int position, Texture2D texture, Vector2 size, Rect sample, Color color)
+    /// <param name="shader">The custom shader to use for this texture.</param>
+    public void DrawTexture(Vector2 position, Texture2D texture, Vector2 size, Rect sample, Color color, Shader? shader = null)
     {
         CheckStateOrThrow();
+
+        GetBatch(texture, shader);
         
-        Batch<VertexPositionTexCoordColor> batch = GetBatch(texture.TextureId);
+        Batch<VertexPositionTexCoordColor>? batch = _currentBatch as Batch<VertexPositionTexCoordColor>;
+        if (batch == null)
+        {
+            throw new Exception("Failed to cast batch!");
+        }
+        
         Vector4D<float> colorVector = color.ToVector4();
 
-        Vector2 uvMin = new Vector2(sample.Left / texture.Width, sample.Top / texture.Height);
-        Vector2 uvMax = new Vector2(sample.Right / texture.Width, sample.Bottom / texture.Height);
+        Vector2 uvMax = new Vector2(sample.Right / texture.Width, sample.Top / texture.Height);
+        Vector2 uvMin = new Vector2(sample.Left / texture.Width, sample.Bottom / texture.Height);
         
-        batch.Vertices.AddRange(
-            new VertexPositionTexCoordColor(new Vector2D<float>(position.X, position.Y), new Vector2D<float>(uvMin.X, uvMax.Y), colorVector),
-            new VertexPositionTexCoordColor(new Vector2D<float>(position.X, position.Y + size.Y),uvMin.Silk, colorVector),
-            new  VertexPositionTexCoordColor(new Vector2D<float>(position.X + size.X, position.Y + size.Y), new Vector2D<float>(uvMax.X, uvMin.Y), colorVector),
-            new  VertexPositionTexCoordColor(new Vector2D<float>(position.X + size.X, position.Y), uvMax.Silk, colorVector)
+        batch.Vertices.AddRange( 
+            new VertexPositionTexCoordColor(new Vector3D<float>(new Vector2D<float>(position.X, position.Y), Depth), new Vector2D<float>(uvMin.X, uvMax.Y), colorVector),
+            new VertexPositionTexCoordColor(new Vector3D<float>(new Vector2D<float>(position.X, position.Y + size.Y), Depth), uvMin.Silk, colorVector),
+            new VertexPositionTexCoordColor(new Vector3D<float>(new Vector2D<float>(position.X + size.X, position.Y + size.Y), Depth), new Vector2D<float>(uvMax.X, uvMin.Y), colorVector),
+            new VertexPositionTexCoordColor(new Vector3D<float>(new Vector2D<float>(position.X + size.X, position.Y), Depth), uvMax.Silk, colorVector)
         );
 
         uint i1 = batch.CurrentIndex++; // 0
@@ -500,13 +568,13 @@ void main()
             i1, i2, i3,
             i3, i4, i1);
         
-        _textures.TryAdd(texture.TextureId, texture);
+        Depth += DepthPerSprite;
     }
     
     /// <summary>
     /// Stops the sprite batcher and updates mesh data.
     /// </summary>
-    /// <param name="draw">Whether to draw to the screen immediately or not.</param>
+    /// <param name="draw">Whether to draw to the screen immediately or not. This will use the default shaders to draw.</param>
     public void End(bool draw = false)
     {
         if (!_isStarted)
@@ -517,37 +585,52 @@ void main()
         }
         _isStarted = false;
 
-        _colorBatch.UpdateBuffers();
-        
-        foreach (var batch in _batches.Values)
+        if (_currentBatch != null)
+        {
+            _currentBatch.Depth = Depth;
+            _batches.Add(_currentBatch);
+            _currentBatch = null;
+        }
+
+        foreach (var batch in _batches)
         {
             batch.UpdateBuffers();
         }
+        ClearBatches();
         
         if (draw)
             Draw();
-        
-        ClearBatches();
     }
 
     /// <summary>
-    /// Draw the sprite batch to the screen. If <see cref="End"/> has not been called this will use the previous mesh data, or nothing at all if <see cref="End"/> as never been called.
+    /// Draw the sprite batch to the screen. If <see cref="End"/> has not been called this will use the previous mesh data, or nothing at all if <see cref="End"/> has never been called.
     /// </summary>
-    public void Draw()
+    /// <param name="defaultColorShader">The default shader to use with non-textured quads (no textures will be bound). If null then the default shader from the batch will be used.</param>
+    /// <param name="defaultTextureShader">The default shader to use with textured quads (textures will be bound to texture0). If null then the default shader from the batch will be used</param>
+    public void Draw(Shader? defaultColorShader = null, Shader? defaultTextureShader = null)
     {
-        PrepareShader(_graphicsDevice.FramebufferSize, _shader);
-        _colorBatch.Draw();
-        PrepareShader(_graphicsDevice.FramebufferSize, _textureShader);
-        _textureShader.SetUniform("uTexture", 0);
-        _sampler.Apply(_graphicsDevice);
-        foreach ((uint texId, Batch<VertexPositionTexCoordColor> batch) in _batches)
+        Shader defaultColor =  defaultColorShader ?? _shader;
+        Shader defaultTexture =  defaultTextureShader ?? _textureShader;
+        
+        foreach (var batch in _batches.OrderBy(b => b.Depth))
         {
-            if (_textures.TryGetValue(texId, out var texture))
+            if (!batch.IsTextured)
             {
-                texture.Bind();
-                batch.Draw();
+                Shader shader = batch.Shader ?? defaultColor;
+                PrepareShader(_graphicsDevice.FramebufferSize, shader);
+                shader.Use();
             }
+            else
+            {
+                Shader shader = batch.Shader ?? defaultTexture;
+                PrepareShader(_graphicsDevice.FramebufferSize, shader);
+                shader.SetUniform("texture0", 0);
+                shader.Use();
+                batch.Texture?.Bind();
+            }
+            batch.Draw();
         }
+        _batches.Clear();
     }
 
     /// <summary>
@@ -555,12 +638,9 @@ void main()
     /// </summary>
     public void Dispose()
     {
-        _colorBatch.Dispose();
-        ClearBatches();
-        while (_batchPool.Count > 0)
+        foreach (var batch in _batchPool)
         {
-            _batchPool.Dequeue().Dispose();
+            batch.Dispose();
         }
-        _batches.Clear();
     }
 }

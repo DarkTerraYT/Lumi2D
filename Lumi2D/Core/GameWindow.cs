@@ -13,7 +13,7 @@ namespace Lumi2D.Core;
 /// <summary>
 /// Represents a window that you will draw on. Contains the main loop (update and render), and initialize as well as input, a graphics device and helper methods to modify the window.
 /// </summary>
-public class GameWindow
+public class GameWindow : IDisposable
 {
     internal IWindow SilkWindow;
     private IInputContext _inputContext;
@@ -33,6 +33,8 @@ public class GameWindow
     /// The mouse input manager.
     /// </summary>
     public Mouse Mouse => _mouse;
+
+    private IMouse _mainMouse = null;
 
     /// <summary>
     /// Creates a window with the specified window info.
@@ -71,6 +73,64 @@ public class GameWindow
             SilkWindow.SetWindowIcon(ref icon);
         }
     }
+
+    /// <summary>
+    /// Sets the window icon to the provided image
+    /// </summary>
+    public void SetIocn(Image image)
+    {
+        RawImage silk = image.ToSilk();
+        SilkWindow.SetWindowIcon(ref silk);
+    }
+
+    /// <summary>
+    /// Sets the cursor to the provided image at the path or to the default windows cursor if null
+    /// </summary>
+    public void SetCursor(string? filePath)
+    {
+        if (filePath == null)
+        {
+            _mainMouse.Cursor.StandardCursor = StandardCursor.Default;
+            _mainMouse.Cursor.Type = CursorType.Standard;
+            return;
+        }
+
+        _mainMouse.Cursor.Type = CursorType.Custom;
+        _mainMouse.Cursor.Image = Image.FromFile(filePath).ToSilk();
+    }
+
+    /// <summary>
+    /// Sets the cursor to the provided image or to the default windows cursor if null
+    /// </summary>
+    public void SetCursor(Image? cursor)
+    {
+        if (cursor == null)
+        {
+            _mainMouse.Cursor.StandardCursor = StandardCursor.Default;
+            _mainMouse.Cursor.Type = CursorType.Standard;
+            return;
+        }
+        _mainMouse.Cursor.Type = CursorType.Custom;
+        _mainMouse.Cursor.Image = cursor.ToSilk();
+    }
+
+    /// <summary>
+    /// Pixel offset based off of top left position of the cursor.
+    /// </summary>
+    /// <param name="hotspot"></param>
+    public void SetCursorHotspot(Vector2Int hotspot)
+    {
+        _mainMouse.Cursor.HotspotX = hotspot.X;
+        _mainMouse.Cursor.HotspotY = hotspot.Y;
+    }
+
+    /// <summary>
+    /// Hides the cursor. Helpful if you don't want a cursor or you want to draw the cursor yourself.
+    /// </summary>
+    public void HideCursor()
+    {
+        _mainMouse.Cursor.CursorMode = CursorMode.Hidden;
+    }
     
     /// <summary>
     /// Start the game and show the window.
@@ -89,13 +149,11 @@ public class GameWindow
             keyboard.KeyUp += OnKeyUp;
         }
 
-        foreach (IMouse mouse in _inputContext.Mice)
-        {
-            mouse.MouseMove += OnMouseMove;
-            mouse.MouseDown += OnMouseDown;
-            mouse.MouseUp += OnMouseUp;
-            mouse.Scroll += OnScroll;
-        }
+        _mainMouse = _inputContext.Mice.First();
+        _mainMouse.MouseMove += OnMouseMove;
+        _mainMouse.MouseDown += OnMouseDown;
+        _mainMouse.MouseUp += OnMouseUp;
+        _mainMouse.Scroll += OnScroll;
         GraphicsDevice = new GraphicsDevice(this);
         Initialize();
     }
@@ -175,5 +233,17 @@ public class GameWindow
     protected virtual void Render(double deltaTime)
     {
         
+    }
+
+    public virtual void Cleanup()
+    {
+        
+    }
+    
+    void IDisposable.Dispose()
+    {
+        Cleanup();
+        SilkWindow?.Dispose();
+        _inputContext?.Dispose();
     }
 }
