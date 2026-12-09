@@ -1,4 +1,6 @@
-﻿namespace Lumi2D.Core.Math;
+﻿using Silk.NET.Maths;
+
+namespace Lumi2D.Core.Math;
 
 /// <summary>
 /// A rectangle with a left, right, top and bottom component.
@@ -47,4 +49,28 @@ public struct Rect(float left, float right, float top, float bottom)
     /// The center position of the rect.
     /// </summary>
     public Vector2 Center => new Vector2((Left + Right) / 2, (Top + Bottom) / 2);
+
+    public Vector2 Min
+    {
+        get =>  new Vector2(Left, Top);
+        set
+        {
+            Left = value.X;
+            Top = value.Y;
+        }
+    }
+
+    public Vector2 Max
+    {
+        get => new Vector2(Right, Bottom);
+        set
+        {
+            Right = value.X;
+            Bottom = value.Y;
+        }
+    }
+
+    public Box2D<float> Silk => ToSilk();
+    
+    public Box2D<float> ToSilk() => new(Left, Top, Right, Bottom);
 }

@@ -1,9 +1,9 @@
 ﻿using Lumi2D.Core.Math;
 using Silk.NET.Maths;
 
-namespace Lumi2D.Core.Internal.Extensions;
+namespace Lumi2D.Core.Extensions;
 
-internal static class Vector2DExt
+public static class Vector2DExt
 {
     public static Vector2Int ToLumi(this Vector2D<int> v)
     {

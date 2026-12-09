@@ -1,5 +1,4 @@
 ﻿using System.Numerics;
-using Lumi2D.Core.Internal.Extensions;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 
@@ -64,7 +63,7 @@ public class Shader
 
     private Dictionary<string, int> _uniforms;
     
-    internal unsafe void SetUniform(string name, Matrix4X4<float> matrix)
+    public void SetUniform(string name, Matrix4X4<float> matrix)
     {
         Use();
         int uniformLoc = GetUniformLoc(name);
@@ -75,7 +74,7 @@ public class Shader
         
         _graphicsDevice.OpenGL.UniformMatrix4(uniformLoc, 1, false, ref system.M11);
     }
-    internal void SetUniform(string name, int v)
+    public void SetUniform(string name, int v)
     {
         Use();
         int uniformLoc = GetUniformLoc(name);
@@ -84,6 +83,25 @@ public class Shader
 
         _graphicsDevice.OpenGL.Uniform1(uniformLoc, v);
     }
+    public void SetUniform(string name, float v)
+    {
+        Use();
+        int uniformLoc = GetUniformLoc(name);
+        
+        if (uniformLoc == -1) return;
+
+        _graphicsDevice.OpenGL.Uniform1(uniformLoc, v);
+    }
+    public void SetUniform(string name, float x, float y)
+    {
+        Use();
+        int uniformLoc = GetUniformLoc(name);
+        
+        if (uniformLoc == -1) return;
+
+        _graphicsDevice.OpenGL.Uniform2(uniformLoc, x, y);
+    }
+    public void SetUniform(string name, Vector2D<float> v) =>  SetUniform(name, v.X, v.Y);
 
     internal int GetUniformLoc(string name)
     {
@@ -94,7 +112,7 @@ public class Shader
         return uniformLoc;
     }
 
-    internal void Use()
+    public void Use()
     {
         _graphicsDevice.OpenGL.UseProgram(_id);
     }

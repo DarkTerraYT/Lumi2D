@@ -8,6 +8,7 @@ namespace Lumi2D.Core.Math;
 /// </summary>
 public struct Vector2Int(int x, int y) : IEquatable<Vector2Int>
 {
+    public Vector2Int(int value) : this(value, value) { }
     /// <summary>
     /// The X component
     /// </summary>
@@ -17,7 +18,7 @@ public struct Vector2Int(int x, int y) : IEquatable<Vector2Int>
     /// </summary>
     public int Y = y;
     
-    internal Vector2D<int> Silk => new Vector2D<int>(X, Y);
+    public Vector2D<int> Silk => new Vector2D<int>(X, Y);
     
     /// <summary>
     /// A vector2 with both values as 0.

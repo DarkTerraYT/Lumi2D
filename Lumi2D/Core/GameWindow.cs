@@ -1,5 +1,5 @@
 ﻿using Lumi2D.Core.Input;
-using Lumi2D.Core.Internal;
+using Lumi2D.Core;
 using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
 using Silk.NET.Core;

@@ -1,4 +1,4 @@
-﻿using Lumi2D.Core.Internal.OpenGL;
+﻿using Lumi2D.Core.OpenGL;
 using Lumi2D.Core.Math;
 using Silk.NET.OpenGL;
 

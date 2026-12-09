@@ -6,8 +6,10 @@ namespace Lumi2D.Core.Math;
 /// <summary>
 /// Represents a 2D vector where each component is a float
 /// </summary>
-public struct Vector2(float x, float y)
+public struct Vector2(float x, float y) : IEquatable<Vector2>
 {
+    public Vector2(float value) : this(value, value) { }
+    
     /// <summary>
     /// The X component
     /// </summary>
@@ -17,7 +19,7 @@ public struct Vector2(float x, float y)
     /// </summary>
     public float Y = y;
 
-    internal Vector2D<float> Silk => new Vector2D<float>(X, Y);
+    public Vector2D<float> Silk => new(X, Y);
     
     /// <summary>
     /// A vector2 with both values as 0.

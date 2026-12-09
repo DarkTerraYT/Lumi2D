@@ -28,7 +28,7 @@ public struct Sampler(TextureFilter filter, TextureWrap wrap)
     /// </summary>
     public static Sampler PixelDefault => new Sampler(TextureFilter.Nearest, TextureWrap.Clamp);
 
-    internal void Apply(GraphicsDevice graphicsDevice)
+    public void Apply(GraphicsDevice graphicsDevice)
     {
         switch (Filter)
         {

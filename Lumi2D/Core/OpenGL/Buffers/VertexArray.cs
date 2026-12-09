@@ -2,16 +2,16 @@
 using Lumi2D.Core.Resources;
 using Silk.NET.OpenGL;
 
-namespace Lumi2D.Core.Internal.OpenGL.Buffers;
+namespace Lumi2D.Core.OpenGL.Buffers;
 
-internal struct VertexLayoutElement(bool normalized, VertexAttribPointerType type, int count)
+public struct VertexLayoutElement(bool normalized, VertexAttribPointerType type, int count)
 {
     public bool Normalized = normalized;
     public VertexAttribPointerType Type = type;
     public int Count = count;
 }
 
-internal class VertexArray<T> : IDisposable where T : unmanaged
+public class VertexArray<T> : IDisposable where T : unmanaged
 {
     private VertexLayoutElement[] _elements;
     private uint _id;

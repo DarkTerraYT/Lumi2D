@@ -1,5 +1,5 @@
 ﻿using System.Drawing;
-using Lumi2D.Core.Internal.OpenGL;
+using Lumi2D.Core.OpenGL;
 using Lumi2D.Core.Math;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -15,7 +15,7 @@ public class Texture2D
     private uint _id;
     private GraphicsDevice _graphicsDevice;
 
-    internal uint TextureId => _id;
+    public uint TextureId => _id;
 
     /// <summary>
     /// The horizontal size of the texture in pixels
@@ -63,7 +63,7 @@ public class Texture2D
 
     private int _textureUnit = 0;
     
-    internal void Bind(int textureUnit = 0)
+    public void Bind(int textureUnit = 0)
     {
         ValidationHelper.CheckValidTextureUnitElseThrow(_graphicsDevice.OpenGL, textureUnit);
         _textureUnit = textureUnit;
@@ -73,7 +73,7 @@ public class Texture2D
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
     }
 
-    internal void Unbind()
+    public void Unbind()
     {
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0 + _textureUnit);
         _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, 0);

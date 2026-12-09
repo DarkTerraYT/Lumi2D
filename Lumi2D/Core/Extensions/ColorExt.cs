@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using Silk.NET.Maths;
 
 namespace Lumi2D.Core.Extensions;
 
@@ -7,6 +8,11 @@ namespace Lumi2D.Core.Extensions;
 /// </summary>
 public static class ColorExt
 {
+    public static Vector4D<float> ToVector4(this Color color)
+    {
+        return new Vector4D<float>(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f);
+    }
+    
     private static byte ToSrgb(byte val)
     {
         float floatVal = val / 255.0f;

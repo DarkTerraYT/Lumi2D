@@ -1,8 +1,8 @@
 ﻿using System.Drawing;
 using Lumi2D.Core.Enums;
-using Lumi2D.Core.Internal.Extensions;
-using Lumi2D.Core.Internal.OpenGL.Buffers;
-using Lumi2D.Core.Internal.OpenGL.VertexTypes;
+using Lumi2D.Core.Extensions;
+using Lumi2D.Core.OpenGL.Buffers;
+using Lumi2D.Core.OpenGL.VertexTypes;
 using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
 using Silk.NET.Maths;

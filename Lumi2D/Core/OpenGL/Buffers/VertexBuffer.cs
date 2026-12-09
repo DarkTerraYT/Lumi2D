@@ -2,9 +2,9 @@
 using Lumi2D.Core.Resources;
 using Silk.NET.OpenGL;
 
-namespace Lumi2D.Core.Internal.OpenGL.Buffers;
+namespace Lumi2D.Core.OpenGL.Buffers;
 
-internal class VertexBuffer<T> : IDisposable where T : unmanaged
+public class VertexBuffer<T> : IDisposable where T : unmanaged
 {
     private uint _id;
 

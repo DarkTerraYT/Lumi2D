@@ -22,7 +22,7 @@ public class Image
         Height = height;
     }
     
-    internal RawImage ToSilk() => new RawImage(Width, Height, Bytes);
+    public RawImage ToSilk() => new RawImage(Width, Height, Bytes);
 
     public static Image FromFile(string filePath)
     {

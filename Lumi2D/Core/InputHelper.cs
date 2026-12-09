@@ -1,7 +1,7 @@
 ﻿using Lumi2D.Core.Enums;
 using Silk.NET.Input;
 
-namespace Lumi2D.Core.Internal;
+namespace Lumi2D.Core;
 
 internal static class InputHelper
 {

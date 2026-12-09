@@ -1,8 +1,8 @@
 ﻿using Silk.NET.Maths;
 
-namespace Lumi2D.Core.Internal.Extensions;
+namespace Lumi2D.Core.Extensions;
 
-internal static class Matrix4X4Ext
+public static class Matrix4X4Ext
 {
     public static float[] ToFloatArray(this Matrix4X4<float> matrix)
     {

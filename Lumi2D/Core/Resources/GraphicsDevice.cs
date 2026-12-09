@@ -1,5 +1,5 @@
 ﻿using System.Drawing;
-using Lumi2D.Core.Internal.Extensions;
+using Lumi2D.Core.Extensions;
 using Lumi2D.Core.Math;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -109,7 +109,7 @@ public class GraphicsDevice
     }
     
     private IWindow _window;
-    internal GL OpenGL;
+    public GL OpenGL;
     
     /// <summary>
     /// Event for when the framebuffer is resized. This may be due to the window resizing if there is no framebuffer active.

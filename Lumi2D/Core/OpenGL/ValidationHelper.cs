@@ -1,8 +1,8 @@
 ﻿using Silk.NET.OpenGL;
 
-namespace Lumi2D.Core.Internal.OpenGL;
+namespace Lumi2D.Core.OpenGL;
 
-internal static class ValidationHelper
+public static class ValidationHelper
 {
     public static bool IsValidTextureUnit(GL gl, int textureUnit, out string reason)
     {

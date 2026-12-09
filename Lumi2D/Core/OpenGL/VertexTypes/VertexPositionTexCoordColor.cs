@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using Silk.NET.Maths;
 
-namespace Lumi2D.Core.Internal.OpenGL.VertexTypes;
+namespace Lumi2D.Core.OpenGL.VertexTypes;
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct VertexPositionTexCoordColor(Vector3D<float> position, Vector2D<float> texCoord, Vector4D<float> color)

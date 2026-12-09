@@ -107,7 +107,7 @@ public class Camera2D
         return new Vector2((ndcX + 1) / 2 * screenSize.X, (1 - ndcY) / 2 * screenSize.Y);
     }
     
-    internal Matrix4X4<float> GetViewMatrix()
+    public Matrix4X4<float> GetViewMatrix()
     {
         Matrix4X4<float> origin = Matrix4X4.CreateTranslation(-Target.X, -Target.Y, 0.0f);
         Matrix4X4<float> rotation = Matrix4X4.CreateFromYawPitchRoll(0, 0, float.DegreesToRadians(Rotation));
@@ -117,7 +117,7 @@ public class Camera2D
         return translation * rotation * zoom * origin;
     }
 
-    internal Matrix4X4<float> GetProjectionMatrix(float windowHeight, float aspectRatio)
+    public Matrix4X4<float> GetProjectionMatrix(float windowHeight, float aspectRatio)
     {
         if (NoProjection) return Matrix4X4<float>.Identity;
         float height = OrthographicHeight.GetValueOrDefault(windowHeight);
