@@ -1,0 +1,5 @@
+name: Publish Nuget
+
+on:
+  release:
+    types: [published]
