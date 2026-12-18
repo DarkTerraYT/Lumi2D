@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System.Runtime.InteropServices;
 using Lumi2D.Core.OpenGL;
 using Lumi2D.Core.Math;
 using Silk.NET.Maths;
@@ -32,7 +33,7 @@ public class Texture2D
     public Vector2Int Size => new(Width, Height);
     
     /// <summary>
-    /// Create a texture with the file data.
+    /// Create a texture with the file data. Always creates an RGBA texture.
     /// </summary>
     /// <param name="graphicsDevice">The graphics device associated with the window.</param>
     /// <param name="data">The file data.</param>
@@ -40,25 +41,105 @@ public class Texture2D
     {
         _graphicsDevice = graphicsDevice;
         _id = _graphicsDevice.OpenGL.GenTexture();
-        SetData(data);
+        ImageResult result = ImageResult.FromMemory(data, ColorComponents.RedGreenBlueAlpha);
+        Width = result.Width;
+        Height = result.Height;
+        SetData(result.Data);
+    }
+    /// <summary>
+    /// Create a texture from a stream containing file data. Always creates an RGBA texture.
+    /// </summary>
+    /// <param name="graphicsDevice">The graphics device associated with the window.</param>
+    /// <param name="data">The file data.</param>
+    public Texture2D(GraphicsDevice graphicsDevice, Stream data)
+    {
+        _graphicsDevice = graphicsDevice;
+        _id = _graphicsDevice.OpenGL.GenTexture();
+        ImageResult result = ImageResult.FromStream(data, ColorComponents.RedGreenBlueAlpha);
+        Width = result.Width;
+        Height = result.Height;
+        SetData(result.Data);
     }
 
     /// <summary>
-    /// Sets the texture to loaded information from a file such as a png. This does not work with raw RGBA color values.
+    /// Create a texture with raw color data
     /// </summary>
-    public unsafe void SetData(byte[] data)
+    /// <param name="graphicsDevice">The graphics device associated with the window.</param>
+    /// <param name="width">The texture width.</param>
+    /// <param name="height">The texture height.</param>
+    /// <param name="data">The raw color data.</param>
+    /// <param name="gpuFormat">The format of the color data to be stored on the gpu</param>
+    /// <param name="cpuFormat">The format of the color data as currently stored on the cpu</param>
+    /// <param name="type">The data type used to store color data.</param>
+    public Texture2D(GraphicsDevice graphicsDevice, int width, int height, ReadOnlySpan<byte> data,
+        InternalFormat gpuFormat = InternalFormat.Rgba8, PixelFormat cpuFormat = PixelFormat.Rgba,
+        PixelType type = PixelType.UnsignedByte)
+    {
+        _graphicsDevice = graphicsDevice;
+        _id = _graphicsDevice.OpenGL.GenTexture();
+        Width = width;
+        Height = height;
+        SetData(data, gpuFormat, cpuFormat, type);
+    }
+    
+    /// <summary>
+    /// Create a texture with raw color data
+    /// </summary>
+    /// <param name="graphicsDevice">The graphics device associated with the window.</param>
+    /// <param name="width">The texture width.</param>
+    /// <param name="height">The texture height.</param>
+    /// <param name="data">The raw color data.</param>
+    /// <param name="gpuFormat">The format of the color data to be stored on the gpu</param>
+    /// <param name="cpuFormat">The format of the color data as currently stored on the cpu</param>
+    /// <param name="type">The data type used to store color data.</param>
+    public Texture2D(GraphicsDevice graphicsDevice, int width, int height, byte[] data, InternalFormat gpuFormat = InternalFormat.Rgba8, PixelFormat cpuFormat = PixelFormat.Rgba, PixelType type = PixelType.UnsignedByte) : this(graphicsDevice, width, height, data.AsSpan(), gpuFormat, cpuFormat, type)
+    {
+    }
+
+    /// <summary>
+    /// Creates a Lumi2D mirror of a texture2D from elsewhere.
+    /// </summary>
+    /// <param name="graphicsDevice">The graphics device associated with the window.</param>
+    /// <param name="width">The texture height.</param>
+    /// <param name="height">The raw rgba bytes.</param>
+    /// <param name="source">The id of the texture to be mirrored</param>
+    public Texture2D(GraphicsDevice graphicsDevice, int width, int height, uint source)
+    {
+        _graphicsDevice = graphicsDevice;
+        _id = source;
+        Width = width;
+        Height = height;
+    }
+
+    /// <summary>
+    /// Sets the texture to the provided. Does not resize the texture.
+    /// </summary>
+    /// <param name="data">The raw color data.</param>
+    /// <param name="gpuFormat">The format of the color data to be stored on the gpu</param>
+    /// <param name="cpuFormat">The format of the color data as currently stored on the cpu</param>
+    /// <param name="type">The data type used to store color data.</param>
+    public unsafe void SetData(ReadOnlySpan<byte> data, InternalFormat gpuFormat = InternalFormat.Rgba8, PixelFormat cpuFormat = PixelFormat.Rgba, PixelType type = PixelType.UnsignedByte)
     {
         Bind();
-        ImageResult result = ImageResult.FromMemory(data, ColorComponents.RedGreenBlueAlpha);
         
-        fixed (byte* ptr = result.Data)
+        fixed (byte* ptr = data)
         {
-            _graphicsDevice.OpenGL.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba8, (uint)result.Width, (uint)result.Height, 0, PixelFormat.Rgba, PixelType.UnsignedByte, ptr);
+            _graphicsDevice.OpenGL.TexImage2D(TextureTarget.Texture2D, 0, gpuFormat, (uint)Width, (uint)Height, 0, cpuFormat, type, ptr);
         }
         
-        Width = result.Width;
-        Height = result.Height;
         Unbind();
+    }
+    
+    /// <summary>
+    /// Sets the texture to the provided. Does not resize the texture.
+    /// </summary>
+    /// <param name="data">The raw color data.</param>
+    /// <param name="gpuFormat">The format of the color data to be stored on the gpu</param>
+    /// <param name="cpuFormat">The format of the color data as currently stored on the cpu</param>
+    /// <param name="type">The data type used to store color data.</param>
+    public void SetData(byte[] data, InternalFormat gpuFormat = InternalFormat.Rgba8, PixelFormat cpuFormat = PixelFormat.Rgba, PixelType type = PixelType.UnsignedByte)
+    {
+        SetData(data.AsSpan(), gpuFormat, cpuFormat, type);
     }
 
     private int _textureUnit = 0;

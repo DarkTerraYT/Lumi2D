@@ -9,7 +9,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        Game window = new Game(new WindowInfo(new Vector2Int(800, 600), "Example Game"));
+        Game window = new Game(new WindowInfo(new Vector2Int(800, 600), "Example Game") { SampleCount = 4 /* 4 is a good number of sample that balances visual clarity and performance. Use 2 if targeting lower end hardware. */});
         window.Run();
     }
 }

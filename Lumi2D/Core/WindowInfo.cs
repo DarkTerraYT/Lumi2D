@@ -36,4 +36,9 @@ public struct WindowInfo
     /// The file path of the icon. Leave this empty for the default windows icon.
     /// </summary>
     public string IconPath = "";
+
+    /// <summary>
+    /// How many samples per pixel to use for multisampling on the window's framebuffer. Set to null or -1 to use the system default. Default value is 0. Note: this only works on the edges of a mesh, not textures.
+    /// </summary>
+    public int? SampleCount = 0;
 }

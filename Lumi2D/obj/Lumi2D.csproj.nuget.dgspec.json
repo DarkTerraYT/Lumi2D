@@ -5,10 +5,10 @@
   },
   "projects": {
     "C:\\Users\\lerpm\\RiderProjects\\Lumi2D\\Lumi2D\\Lumi2D.csproj": {
-      "version": "1.0.0",
+      "version": "0.2.1",
       "restore": {
         "projectUniqueName": "C:\\Users\\lerpm\\RiderProjects\\Lumi2D\\Lumi2D\\Lumi2D.csproj",
-        "projectName": "Lumi2D",
+        "projectName": "LerpMcGerk.Lumi2D",
         "projectPath": "C:\\Users\\lerpm\\RiderProjects\\Lumi2D\\Lumi2D\\Lumi2D.csproj",
         "packagesPath": "C:\\Users\\lerpm\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\lerpm\\RiderProjects\\Lumi2D\\Lumi2D\\obj\\",
@@ -28,6 +28,7 @@
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "C:\\Users\\lerpm\\AppData\\Local\\Cosmos\\Packages": {},
           "C:\\Users\\lerpm\\AppData\\Roaming\\Cosmos User Kit\\packages\\": {},
+          "C:\\Users\\lerpm\\nuget_local": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -58,6 +59,14 @@
               "target": "Package",
               "version": "[2.23.0, )"
             },
+            "Silk.NET.OpenAL": {
+              "target": "Package",
+              "version": "[2.23.0, )"
+            },
+            "Silk.NET.OpenAL.Soft.Native": {
+              "target": "Package",
+              "version": "[1.23.1, )"
+            },
             "Silk.NET.OpenGL": {
               "target": "Package",
               "version": "[2.23.0, )"
@@ -69,6 +78,10 @@
             "StbImageSharp": {
               "target": "Package",
               "version": "[2.30.16, )"
+            },
+            "StbImageWriteSharp": {
+              "target": "Package",
+              "version": "[1.16.7, )"
             }
           },
           "imports": [
@@ -87,7 +100,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

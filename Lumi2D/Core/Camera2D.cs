@@ -4,7 +4,7 @@ using Silk.NET.Maths;
 namespace Lumi2D.Core;
 
 /// <summary>
-/// Represents a 2D Camera.
+/// Represents a 2D Camera. The default values all mimic the behavior of a sprite batch without a camera.
 /// </summary>
 public class Camera2D
 {
@@ -61,12 +61,11 @@ public class Camera2D
     /// </summary>
     public Vector2 ScreenOrigin = Vector2.Zero;
 
-    /* TODO: Implement this.
     /// <summary>
     /// Where or not +Y means up or down. By default, this is false meaning -Y is up.
     /// </summary>
     public bool PositiveUp = false;
-    */
+    
     
     /// <summary>
     /// How much to rotate the camera on the z axis (roll) in degrees.
@@ -77,6 +76,11 @@ public class Camera2D
         set => field = value % 360.0f;
     }
 
+    /// <summary>
+    /// Converts a point on the screen to a point in the world.
+    /// </summary>
+    /// <param name="screenPosition">Position in screen space</param>
+    /// <param name="screenSize">Screen size</param>
     public Vector2 ScreenToWorld(Vector2 screenPosition, Vector2 screenSize)
     {
         float ndcX = 2 * screenPosition.X / screenSize.X - 1;
@@ -94,6 +98,11 @@ public class Camera2D
         return new Vector2(point.X / point.W, point.Y / point.W);
     }
 
+    /// <summary>
+    /// Converts a point in the world to a point on screen. 
+    /// </summary>
+    /// <param name="worldPosition">Position in world space</param>
+    /// <param name="screenSize">Screen size</param>
     public Vector2 WorldToScreen(Vector2 worldPosition, Vector2 screenSize)
     {
         Matrix4X4<float> view = GetViewMatrix();
@@ -107,6 +116,10 @@ public class Camera2D
         return new Vector2((ndcX + 1) / 2 * screenSize.X, (1 - ndcY) / 2 * screenSize.Y);
     }
     
+    /// <summary>
+    /// Returns the view matrix of the camera (translation, rotation and zoom)
+    /// </summary>
+    /// <returns></returns>
     public Matrix4X4<float> GetViewMatrix()
     {
         Matrix4X4<float> origin = Matrix4X4.CreateTranslation(-Target.X, -Target.Y, 0.0f);
@@ -117,6 +130,11 @@ public class Camera2D
         return translation * rotation * zoom * origin;
     }
 
+    /// <summary>
+    /// Returns the orthographic projection matrix of the camera
+    /// </summary>
+    /// <param name="windowHeight"></param>
+    /// <param name="aspectRatio"></param>
     public Matrix4X4<float> GetProjectionMatrix(float windowHeight, float aspectRatio)
     {
         if (NoProjection) return Matrix4X4<float>.Identity;

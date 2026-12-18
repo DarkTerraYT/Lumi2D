@@ -4,6 +4,7 @@ using Lumi2D.Core.Enums;
 using Lumi2D.Core.Extensions;
 using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
+using Lumi2D.Text;
 
 namespace ExampleGame;
 
@@ -16,6 +17,8 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
     
     private List<Button> _buttons = new();
 
+    private Font Font;
+    
     private int sides = 3;
     private float rotation = 0;
     
@@ -25,9 +28,12 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
     {
         spriteBatch = new SpriteBatch(GraphicsDevice);
         GraphicsDevice.SetClearColor(Color.CornflowerBlue);
+        GraphicsDevice.UseMultisampling = true;
         tree = Texture2D.FromFile(GraphicsDevice, "Assets/tree.png");
         tree.Sampler = Sampler.PixelDefault;
 
+        Font = Font.DefaultMSDF(GraphicsDevice);
+        
         var addSideBtn = new Button { Color = Color.White, Position = new Vector2(0, 0), Size = new Vector2(100, 50) };
         addSideBtn.Clicked += () =>
         {
@@ -91,7 +97,7 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
         GraphicsDevice.ClearScreen();
         
         spriteBatch.Start();
-        spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.White);
+        /*spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.White);
         //spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(350, 250), new Rect(0, 100, 0, 100), Color.GreenYellow);
         //spriteBatch.DrawRect(new Vector2Int(0, GraphicsDevice.FramebufferSize.Y - 100), new Vector2Int(GraphicsDevice.FramebufferSize.X, 100), Color.Green);
         
@@ -100,7 +106,8 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
         foreach (var button in _buttons)
         {
             button.Draw(spriteBatch);
-        }
+        }*/
+        Font.DrawText(spriteBatch, "Text123!", Vector2.Zero, 100, Vector2.Zero, Color.White);
         
         spriteBatch.End(true);
     }

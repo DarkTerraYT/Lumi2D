@@ -6,13 +6,69 @@
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <RootNamespace>Lumi2D</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
+        <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Version="1.23.1" />
         <PackageReference Include="Silk.NET.Windowing" Version="2.23.0" />
         <PackageReference Include="Silk.NET.Input" Version="2.23.0" />
         <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
         <PackageReference Include="StbImageSharp" Version="2.30.16" />
+        <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Update="Assets\inter_sans\NOTE">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Assets\inter_sans\atlas.json" />
+      <EmbeddedResource Include="Assets\inter_sans\atlas.json">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </EmbeddedResource>
+	  <None Remove="Assets\inter_sans\atlas.png" />
+	  <EmbeddedResource Include="Assets\inter_sans\atlas.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\inter_sans\atlassdf.json" />
+      <EmbeddedResource Include="Assets\inter_sans\atlassdf.json">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <None Remove="Assets\inter_sans\atlassdf.png" />
+      <EmbeddedResource Include="Assets\inter_sans\atlassdf.png">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </EmbeddedResource>
+        <None Include="README.md">
+            <Pack>true</Pack>
+            <PackagePath>README.md</PackagePath>
+            <PackageCopyToOutput>true</PackageCopyToOutput>
+        </None>
+		<None Include="../assets/logo_full.png">
+			<Pack>true</Pack>
+			<PackagePath>assets/logo_full.png</PackagePath>
+			<PackageCopyToOutput>true</PackageCopyToOutput>
+		</None>
+        <None Include="Assets/logo_x64.png">
+            <Pack>true</Pack>
+            <PackagePath>Assets/logo_x64.png</PackagePath>
+            <PackageCopyToOutput>true</PackageCopyToOutput>
+        </None>
+    </ItemGroup>
+
+    <!--NuGet Metadata-->
+    <PropertyGroup>
+        <PackageId>LerpMcGerk.Lumi2D</PackageId>
+        <Version>0.2.1</Version>
+        <Authors>LerpMcGerk</Authors>
+        <Description>Lumi2D is a simple 2D game framework written in C# (.NET 10)</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>Zlib</PackageLicenseExpression>
+        <PackageIcon>Assets/logo_x64.png</PackageIcon>
+        <RepositoryUrl>https://github.com/DarkTerraYT/Lumi2D.git</RepositoryUrl>
+        <RepositoryType>Git</RepositoryType>
+    </PropertyGroup>
 </Project>

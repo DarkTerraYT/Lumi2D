@@ -57,6 +57,16 @@ public class Shader
 
         _uniforms = [];
     }
+
+    /// <summary>
+    /// Creates a Lumi2D mirror of another shader created by OpenGL.
+    /// </summary>
+    /// <param name="graphicsDevice">The graphics device created by the window.</param>
+    /// <param name="original">The original program id</param>
+    public Shader(GraphicsDevice graphicsDevice, uint original)
+    {
+        
+    }
     
     private GraphicsDevice _graphicsDevice;
     private uint _id;

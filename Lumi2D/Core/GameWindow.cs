@@ -45,6 +45,7 @@ public class GameWindow : IDisposable
         {
             Size = windowInfo.Size.Silk,
             Title = windowInfo.Title,
+            Samples = windowInfo.SampleCount
         };
         
         SilkWindow = Window.Create(option);

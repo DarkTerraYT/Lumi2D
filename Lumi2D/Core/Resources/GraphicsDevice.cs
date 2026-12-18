@@ -89,7 +89,7 @@ public class GraphicsDevice
     }
 
     /// <summary>
-    /// Whether to multisample or not. Defaults as unused.
+    /// Whether to use MSAA. Defaults as unused.
     /// </summary>
     public bool UseMultisampling
     {
@@ -100,10 +100,12 @@ public class GraphicsDevice
             if (value)
             {
                 OpenGL.Enable(EnableCap.Multisample);
+                OpenGL.Enable(EnableCap.SampleAlphaToCoverage);
             }
             else
             {
                 OpenGL.Disable(EnableCap.Multisample);
+                OpenGL.Disable(EnableCap.SampleAlphaToCoverage);
             }
         }
     }
