@@ -6,25 +6,26 @@ Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after m
 </div>
 
 <div>
-<h1 align="center">Lumi2D Features</h1>
+<h1 align="center">New in 0.3.0</h1>
+- Audio
+</div>
 
-**Rendering**
+<div>
+<h1 align="center">Lumi2D Features</h1>
 
 - Batched sprite rendering via SpriteBatch
 - Sprite Font, SDF and MSDF rendering
 - Direct Access to the OpenGL API to create lower level rendering code directly (note: this will be eventually replaced with a Lumi2D rendering api)
 - Custom cursor images
-
-**Windowing / Input**
-
 - Cross-platform windowing via GLFW
 - Mouse Input
 - Keyboard Input
+- Audio clips (both regular and streamed)
 
 **Next To Come**
 
 - Lightweight physics
-- Audio
+- Improved audio
 - Actor-component + scene system
 - Asset pipeline
 - Extra built-in tools for drawing sprites

@@ -54,5 +54,5 @@ public class VertexBuffer<T> : IDisposable where T : unmanaged
     public uint VertexCount => _vertexCount;
     private uint _vertexCount;
 
-    public readonly bool Dynamic;
+    public bool Dynamic { get; }
 }

@@ -7,6 +7,7 @@ using Silk.NET.Input;
 using Silk.NET.Windowing;
 using StbImageSharp;
 using Vector2 = System.Numerics.Vector2;
+using Lumi2D.Audio;
 
 namespace Lumi2D.Core;
 
@@ -16,11 +17,16 @@ namespace Lumi2D.Core;
 public class GameWindow : IDisposable
 {
     internal IWindow SilkWindow;
-    private IInputContext _inputContext;
+    private IInputContext? _inputContext;
     /// <summary>
-    /// The graphics device associated with the window
+    /// The graphics device associated with the window. Will be null if <see cref="Run"/> has not been called. 
     /// </summary>
     public GraphicsDevice GraphicsDevice { get; private set; }
+
+    /// <summary>
+    /// The audio device associated with this game. Null if <see cref="Options"/>.GameInfo.EnableAudio is false.
+    /// </summary>
+    public AudioDevice? AudioDevice { get; }
 
     private Keyboard _keyboard;
     /// <summary>
@@ -34,33 +40,54 @@ public class GameWindow : IDisposable
     /// </summary>
     public Mouse Mouse => _mouse;
 
-    private IMouse _mainMouse = null;
+    private IMouse? _mainMouse = null;
 
     /// <summary>
     /// Creates a window with the specified window info.
     /// </summary>
-    public GameWindow(WindowInfo windowInfo)
+    public GameWindow(WindowInfo windowInfo) : this(new GameWindowOptions(new GameInfo(), windowInfo)) { }
+    /// <summary>
+    /// Creates a window with the specified window and game info.
+    /// </summary>
+    public GameWindow(WindowInfo windowInfo, GameInfo gameInfo) : this (new GameWindowOptions(gameInfo, windowInfo)) { }
+
+    /// <summary>
+    /// Creates a window with the specified game window options.
+    /// </summary>
+    public GameWindow(GameWindowOptions options)
     {
-        WindowOptions option = WindowOptions.Default with
+        WindowOptions windowOptions = WindowOptions.Default with
         {
-            Size = windowInfo.Size.Silk,
-            Title = windowInfo.Title,
-            Samples = windowInfo.SampleCount
+            Size = options.WindowInfo.Size.Silk,
+            Title = options.WindowInfo.Title,
+            Samples = options.WindowInfo.SampleCount
         };
-        
-        SilkWindow = Window.Create(option);
+
+        SilkWindow = Window.Create(windowOptions);
         SilkWindow.Load += OnLoad;
         SilkWindow.Update += OnUpdate;
         SilkWindow.Render += OnRender;
-        
+
         _mouse = new Mouse();
         _keyboard = new Keyboard();
 
-        if (!string.IsNullOrEmpty(windowInfo.IconPath))
+        if (!string.IsNullOrEmpty(options.WindowInfo.IconPath))
         {
-            SetIcon(windowInfo.IconPath);
+            SetIcon(options.WindowInfo.IconPath);
         }
+
+        if (options.GameInfo.EnableAudio)
+        {
+            AudioDevice = new AudioDevice();
+        }
+
+        Options = options;
     }
+
+    /// <summary>
+    /// The GameWindowOptions this window was created with.
+    /// </summary>
+    public GameWindowOptions Options { get; }
 
     /// <summary>
     /// Sets the window icon to the image found at the icon path
@@ -89,6 +116,7 @@ public class GameWindow : IDisposable
     /// </summary>
     public void SetCursor(string? filePath)
     {
+        if (_mainMouse == null) return;
         if (filePath == null)
         {
             _mainMouse.Cursor.StandardCursor = StandardCursor.Default;
@@ -105,6 +133,7 @@ public class GameWindow : IDisposable
     /// </summary>
     public void SetCursor(Image? cursor)
     {
+        if (_mainMouse == null) return;
         if (cursor == null)
         {
             _mainMouse.Cursor.StandardCursor = StandardCursor.Default;
@@ -121,6 +150,7 @@ public class GameWindow : IDisposable
     /// <param name="hotspot"></param>
     public void SetCursorHotspot(Vector2Int hotspot)
     {
+        if (_mainMouse == null) return;
         _mainMouse.Cursor.HotspotX = hotspot.X;
         _mainMouse.Cursor.HotspotY = hotspot.Y;
     }
@@ -130,6 +160,7 @@ public class GameWindow : IDisposable
     /// </summary>
     public void HideCursor()
     {
+        if (_mainMouse == null) return;
         _mainMouse.Cursor.CursorMode = CursorMode.Hidden;
     }
     
@@ -144,6 +175,8 @@ public class GameWindow : IDisposable
     private void OnLoad()
     {
         _inputContext = SilkWindow.CreateInput();
+        GraphicsDevice = new GraphicsDevice(this);
+        if (_inputContext == null) return;
         foreach (IKeyboard keyboard in _inputContext.Keyboards)
         {
             keyboard.KeyDown += OnKeyDown;
@@ -155,7 +188,6 @@ public class GameWindow : IDisposable
         _mainMouse.MouseDown += OnMouseDown;
         _mainMouse.MouseUp += OnMouseUp;
         _mainMouse.Scroll += OnScroll;
-        GraphicsDevice = new GraphicsDevice(this);
         Initialize();
     }
 
@@ -236,6 +268,9 @@ public class GameWindow : IDisposable
         
     }
 
+    /// <summary>
+    /// Override this method to cleanup anything your game may use (such as an <see cref="AudioDevice"/>)
+    /// </summary>
     public virtual void Cleanup()
     {
         

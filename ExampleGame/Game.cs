@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using Lumi2D.Audio;
 using Lumi2D.Core;
 using Lumi2D.Core.Enums;
 using Lumi2D.Core.Extensions;
@@ -8,7 +9,7 @@ using Lumi2D.Text;
 
 namespace ExampleGame;
 
-public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
+public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(true))
 {
     private SpriteBatch spriteBatch;
     private Texture2D tree;
@@ -23,6 +24,9 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
     private float rotation = 0;
     
     private Camera2D _camera = new Camera2D();
+
+    private AudioSource? _source;
+    private AudioClip? _clip;
     
     protected override void Initialize()
     {
@@ -32,35 +36,22 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
         tree = Texture2D.FromFile(GraphicsDevice, "Assets/tree.png");
         tree.Sampler = Sampler.PixelDefault;
 
+        if (AudioDevice != null)
+        {
+            _source = new AudioSource(AudioDevice);
+            _clip = AudioClip.LoadFromFile(AudioDevice, "Assets/pop.wav");
+        }
+
+
         Font = Font.DefaultMSDF(GraphicsDevice);
         
-        var addSideBtn = new Button { Color = Color.White, Position = new Vector2(0, 0), Size = new Vector2(100, 50) };
-        addSideBtn.Clicked += () =>
+        var playSoundBtn = new Button { Color = Color.White, Position = new Vector2(0, 0), Size = new Vector2(50, 50) };
+        playSoundBtn.Clicked += () =>
         {
-            sides++;
-        };
-
-        var removeSideBtn = new Button
-            { Color = Color.Red, Position = new Vector2(200, 0), Size = new Vector2(100, 50) };
-        removeSideBtn.Clicked += () =>
-        {
-            sides--;
-            if (sides < 3) sides = 3;
-        };
-
-        var rotateBtn = new Button { Color = Color.Blue, Position = new Vector2(400, 0), Size = new Vector2(100, 50) };
-        rotateBtn.Clicked += () =>
-        {
-            rotation += 1;
-        };
-        var resetRotateBtn = new Button
-            { Color = Color.Green, Position = new Vector2(600, 0), Size = new Vector2(100, 50) };
-        resetRotateBtn.Clicked += () =>
-        {
-            rotation = 0;
+            _source?.Play(_clip!);
         };
         
-        _buttons.AddRange(addSideBtn, removeSideBtn, rotateBtn, resetRotateBtn);
+        _buttons.Add(playSoundBtn);
         spriteBatch.Camera = _camera;
     }
 
@@ -97,17 +88,14 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo)
         GraphicsDevice.ClearScreen();
         
         spriteBatch.Start();
-        /*spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.White);
+        spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.White);
         //spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(350, 250), new Rect(0, 100, 0, 100), Color.GreenYellow);
         //spriteBatch.DrawRect(new Vector2Int(0, GraphicsDevice.FramebufferSize.Y - 100), new Vector2Int(GraphicsDevice.FramebufferSize.X, 100), Color.Green);
-        
-        spriteBatch.DrawPolygon(new Vector2(400, 300), 35, sides, rotation, Color.ForestGreen);
 
         foreach (var button in _buttons)
         {
             button.Draw(spriteBatch);
-        }*/
-        Font.DrawText(spriteBatch, "Text123!", Vector2.Zero, 100, Vector2.Zero, Color.White);
+        }
         
         spriteBatch.End(true);
     }

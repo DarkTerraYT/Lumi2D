@@ -1,0 +1,350 @@
+﻿using Lumi2D.Core.Math;
+using Silk.NET.OpenAL;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Lumi2D.Audio
+{
+    /// <summary>
+    /// Plays audio clips
+    /// </summary>
+    public sealed class AudioSource : IDisposable
+    {
+        /// <summary>
+        /// The current audio clip playing.
+        /// </summary>
+        public AudioClip? Clip { get; private set; }
+
+        private uint _attachedClip = 0;
+
+        internal readonly uint Handle;
+
+        /// <summary>
+        /// Advanced: The handle of the OpenAL source. Changing source state diretly can break the engine's internal assumptions.
+        /// </summary>
+        public uint NativeHandle => Handle;
+
+        /// <summary>
+        /// The current playback time of the clip in seconds. Always 0 if <see cref="Clip"/> is null.
+        /// </summary>
+        public float Time
+        {
+            get => Clip == null ? 0 : GetFloat(SourceFloat.SecOffset);
+            set
+            {
+                if (Clip != null)
+                {
+                    _device.AL.SetSourceProperty(Handle, SourceFloat.SecOffset, value);
+                }
+            }
+        }
+
+        /// <summary>
+        /// If this audio source was already disposed.
+        /// </summary>
+        public bool Disposed { get; private set; }
+
+
+        private AudioDevice _device;
+
+        /// <summary>
+        /// The volume this audio source plays at. 0 is muted, 1 is unchanged, each division of two is -6db, each multiple of 2 is +6db. 1 by defualt. Affects only this audio source.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public float Volume
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceFloat.Gain, Volume);
+            }
+        } = 1;
+        /// <summary>
+        /// The velocity of this audio source. Important for the doppler effect. 0,0 by default
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public Vector2 Velocity
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceVector3.Velocity, value.X, value.Y, 0);
+            }
+        }
+        /// <summary>
+        /// The position of this audio source. Important for spatial audio. Stereo audio clips will not pan but will still have attenuation. 0,0 by default
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public Vector2 Position
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceVector3.Position, value.X, value.Y, 0);
+            }
+        }
+
+        /// <summary>
+        /// If this audio source's position is relative to the listener.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public bool RelativePosition
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceBoolean.SourceRelative, value);
+            }
+        }
+
+        /// <summary>
+        /// Controls how quickly sound from this audio source attenuates (fades). Value is in world units. 0 means no attenuation. 0 by default.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public float RolloffFactor
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceFloat.RolloffFactor, value);
+            }
+        } = 0;
+
+        /// <summary>
+        /// Whether or not to loop audio coming from this audio source. Does not work well with streamed audio. False by default.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public bool Loop
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceBoolean.Looping, value);
+            }
+        }
+
+        /// <summary>
+        /// The cone's inner and outer angle. X = inner angle Y = outer angle. 0-360 degrees.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public Vector2 Angle
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceFloat.ConeInnerAngle, value.X);
+                _device.AL.SetSourceProperty(Handle, SourceFloat.ConeOuterAngle, value.Y);
+            }
+        }
+
+        /// <summary>
+        /// Creates an audio source
+        /// </summary>
+        /// <param name="device">The audio device<param>
+        /// <exception cref="ObjectDisposedException">If the audio device is disposed</exception>
+        public AudioSource(AudioDevice device)
+        {
+            if (device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _device = device;
+            Handle = _device.AL.GenSource();
+            _device.AL.SetSourceProperty(Handle, SourceFloat.RolloffFactor, 0);
+        }
+
+        private float GetFloat(SourceFloat source)
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException("Audio Source");
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _device.AL.GetSourceProperty(Handle, source, out float v);
+            return v;
+        }
+
+        /// <summary>
+        /// Plays the audio clip at the provided time
+        /// </summary>
+        /// <param name="clip">The audio clip to play</param>
+        /// <param name="time">The time to start playing at (seconds)</param>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public void Play(AudioClip clip, float time = 0)
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException("Audio Source");
+            }
+            if (clip.Disposed)
+            {
+                throw new ObjectDisposedException("clip");
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            Clip = clip;
+            _device.AL.SourceStop(Handle);
+            if (_attachedClip != clip.Handle)
+            {
+                _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, clip.Handle);
+            }
+            _attachedClip = clip.Handle;
+            Play(time);
+        }
+        /// <summary>
+        /// Starts playing the audio clip at the provided time
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public void Play(float time = 0)
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException("Audio Source");
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _device.AL.SetSourceProperty(Handle, Silk.NET.OpenAL.SourceFloat.SecOffset, time);
+            _device.AL.SourcePlay(Handle);
+        }
+
+        /// <summary>
+        /// Pauses the audio source
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public void Pause()
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException("Audio Source");
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _device.AL.SourcePause(Handle);
+        }
+
+        ///<summary>
+        /// Stops this audio source. Use <see cref="Pause"/> if you play to replay it from the current time location.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public void Stop()
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException("Audio Source");
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _attachedClip = 0;
+            _device.AL.SourceStop(Handle);
+        }
+
+        /// <summary>
+        /// Continues playing the clip at the original time
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public void Unpause()
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException("Audio Source");
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _device.AL.SourcePlay(Handle);
+        }
+
+        /// <inheritdoc/>
+        /// <exception cref="ObjectDisposedException">If the audio device is disposed</exception>
+        public void Dispose()
+        {
+            if (Disposed)
+            {
+                return;
+            }
+            if (_device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            _device.AL.DeleteSource(Handle);
+            Disposed = true;
+            GC.SuppressFinalize(this);
+        }
+    }
+}

@@ -54,5 +54,5 @@ public class IndexBuffer : IDisposable
     public uint VertexCount => _vertexCount;
     private uint _vertexCount;
 
-    public readonly bool Dynamic;
+    public bool Dynamic { get; }
 }
