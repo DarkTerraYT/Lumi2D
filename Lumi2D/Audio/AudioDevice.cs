@@ -1,4 +1,5 @@
-﻿using Silk.NET.OpenAL;
+﻿using Lumi2D.Core;
+using Silk.NET.OpenAL;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -29,7 +30,49 @@ namespace Lumi2D.Audio
         /// If the audio device was disposed.
         /// </summary>
         public bool Disposed { get; private set; }
-        
+
+        private List<AudioStream> _streams = [];
+        private object _streamLock = new();
+
+
+        private Thread? _streamThread;
+        private volatile bool _stopStreaming;
+        private readonly ManualResetEventSlim _wake = new(false);
+
+        internal void AddStream(AudioStream stream)
+        {
+            lock (_streamLock)
+            {
+                _streams.Add(stream);
+            }
+        }
+        internal void RemoveStream(AudioStream stream)
+        {
+            lock (_streamLock)
+            {
+                _streams.Remove(stream);
+            }
+        }
+
+        private void UpdateStreamedAudio()
+        {
+            while (!_stopStreaming)
+            {
+                try
+                {
+                    lock (_streamLock)
+                    {
+                        foreach (AudioStream stream in _streams) stream.Update();
+                    }
+                }
+                catch(Exception e)
+                {
+                    Logger.Error($"Audio streaming error: {e}", "Lumi2D");
+                }
+                _wake.Wait(20);
+            }
+        }
+
         /// <summary>
         /// Creates an audio device
         /// </summary>
@@ -50,6 +93,14 @@ namespace Lumi2D.Audio
             Context = ALC.CreateContext(Device, null);
             ALC.MakeContextCurrent(Context);
             Listener = new AudioListener(this);
+
+            _streamThread = new Thread(UpdateStreamedAudio)
+            {
+                Name = "Audio Streaming",
+                IsBackground = true,
+                Priority = ThreadPriority.AboveNormal
+            };
+            _streamThread.Start();
         }
 
         /// <inheritdoc/>
@@ -57,12 +108,16 @@ namespace Lumi2D.Audio
         {
             if (Disposed) return;
 
+            _stopStreaming = true;
+            _wake.Set();
+            _streamThread?.Join();
+
+            Disposed = true;
             ALC.MakeContextCurrent(null);
             ALC.DestroyContext(Context);
             ALC.CloseDevice(Device);
             AL.Dispose();
             ALC.Dispose();
-            Disposed = true;
         }
     }
 }

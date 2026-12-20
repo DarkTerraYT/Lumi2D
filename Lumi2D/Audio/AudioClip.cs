@@ -21,6 +21,8 @@ namespace Lumi2D.Audio
         /// </summary>
         public bool Stream { get; }
 
+        private AudioStream? _stream;
+
         private string? _filePath;
 
         private readonly AudioDevice _device;
@@ -64,6 +66,23 @@ namespace Lumi2D.Audio
             }
         }
 
+        /// <summary>
+        /// Creates a streamed audio clip from a file.
+        /// </summary>
+        /// <param name="device">The audio device</param>
+        /// <param name="filePath">The .wwav, .mp3, or .ogg audio file.</param>
+        /// <exception cref="ObjectDisposedException">If the audio device is disposed</exception>
+        /// <exception cref="FileNotFoundException">If the file doesn't exist</exception>
+        /// <exception cref="NotSupportedException">If the file isn't .wav, .mp3 or .ogg</exception>
+        public AudioClip(AudioDevice device, string filePath)
+        {
+            _device = device;
+            Handle = _device.AL.GenBuffer();
+            Stream = true;
+            _stream = new AudioStream(filePath, Handle);
+            _device.AddStream(_stream);
+        }
+
         /// <inheritdoc/>
         /// <exception cref="ObjectDisposedException">If the audio device is disposed</exception>
         public void Dispose()
@@ -75,6 +94,11 @@ namespace Lumi2D.Audio
             if (_device.Disposed)
             {
                 throw new ObjectDisposedException("device");
+            }
+            if (Stream && _stream != null)
+            {
+                _device.RemoveStream(_stream);
+                _stream.Dispose();
             }
             _device.AL.DeleteBuffer(Handle);
             Disposed = true;
