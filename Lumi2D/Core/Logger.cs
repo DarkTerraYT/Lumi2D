@@ -56,7 +56,7 @@ namespace Lumi2D.Core
                 }
                 if (File.Exists(Path.Combine(LogDirectory, "latest.log")))
                 {
-                    File.WriteAllText(Path.Combine(LogDirectory, $"{StartTime:yy:MM:dd_hh:mm:ss}.log"), File.ReadAllText(Path.Combine(LogDirectory, "latest.log")));
+                    File.WriteAllText(Path.Combine(LogDirectory, $"{StartTime:yy-MM-dd_hh-mm-ss-ff}.log"), File.ReadAllText(Path.Combine(LogDirectory, "latest.log")));
                 }
                 lock (_lock)
                 {
