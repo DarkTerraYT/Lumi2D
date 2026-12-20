@@ -48,20 +48,23 @@ namespace Lumi2D.Core
 
         private static void OnProcessExit(object? sender, EventArgs e)
         {
-            if (_writer != null)
+            lock (_lock)
             {
-                if (!Directory.Exists(LogDirectory))
+                if (_writer != null)
                 {
-                    Directory.CreateDirectory(LogDirectory);
-                }
-                if (File.Exists(Path.Combine(LogDirectory, "latest.log")))
-                {
-                    File.WriteAllText(Path.Combine(LogDirectory, $"{StartTime:yy-MM-dd_hh-mm-ss-ff}.log"), File.ReadAllText(Path.Combine(LogDirectory, "latest.log")));
-                }
-                lock (_lock)
-                {
+                    if (!Directory.Exists(LogDirectory))
+                    {
+                        Directory.CreateDirectory(LogDirectory);
+                    }
+                    if (File.Exists(Path.Combine(LogDirectory, "latest.log")))
+                    {
+                        using StreamReader reader = new StreamReader(_stream!, leaveOpen: true);
+                        _stream!.Position = 0;
+                        File.WriteAllText(Path.Combine(LogDirectory, $"{StartTime:yy-MM-dd_hh-mm-ss-ff}.log"), reader.ReadToEnd());
+                    }
                     _writer.Dispose();
                 }
+                _stream?.Dispose();
             }
         }
 
@@ -83,6 +86,7 @@ namespace Lumi2D.Core
         private static DateTime StartTime;
 
         private static StreamWriter? _writer;
+        private static FileStream? _stream;
         private static object _lock = new();
 
         /// <summary>
@@ -101,14 +105,15 @@ namespace Lumi2D.Core
                         {
                             Directory.CreateDirectory(value);
                         }
-                        string oldLatestPath = Path.Combine(field, "latest.log");
                         string newLatestPath = Path.Combine(value, "latest.log");
+                        _stream!.Position = 0;
+                        using StreamReader reader = new StreamReader(_stream!, leaveOpen: true);
+                        string text = reader.ReadToEnd();
                         _writer.Dispose();
-                        _writer = new StreamWriter(new FileStream(Path.Combine(LogDirectory, "latest.log"), FileMode.Create, FileAccess.Write));
-                        if (File.Exists(oldLatestPath))
-                        {
-                            _writer.WriteLine(File.ReadAllText(oldLatestPath));
-                        }
+                        _stream.Dispose();
+                        _stream = new FileStream(Path.Combine(LogDirectory, "latest.log"), FileMode.Create, FileAccess.ReadWrite);
+                        _writer = new StreamWriter(_stream, leaveOpen: true);
+                        _writer.WriteLine(text);
                     }
                 }
                 field = value;
@@ -129,10 +134,10 @@ namespace Lumi2D.Core
                     {
                         Directory.CreateDirectory(LogDirectory);
                     }
-                    FileStream stream = new FileStream(Path.Combine(LogDirectory, "latest.log"), FileMode.Create, FileAccess.Write);
                     lock (_lock)
                     {
-                        _writer = new StreamWriter(stream);
+                        _stream = new FileStream(Path.Combine(LogDirectory, "latest.log"), FileMode.Create, FileAccess.ReadWrite);
+                        _writer = new StreamWriter(_stream);
                     }
                 }
                 field = value;
