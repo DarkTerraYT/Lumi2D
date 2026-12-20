@@ -12,7 +12,7 @@ namespace Lumi2D.Audio
         internal readonly uint Handle;
 
         /// <summary>
-        /// Advanced: The handle to the OpenAL buffer. Any state manually changed you own.
+        /// Advanced: The handle to the OpenAL buffer. Any state manually changed you own. Note: for streamed clips this is always 0 as the audio stream handles the buffers.
         /// </summary>
         public uint NativeHandle => Handle;
 
@@ -21,9 +21,14 @@ namespace Lumi2D.Audio
         /// </summary>
         public bool Stream { get; }
 
-        private AudioStream? _stream;
+        internal AudioStream OpenStream(uint source) => AudioStream.Create(_device, _filePath!, source);
 
         private string? _filePath;
+
+        /// <summary>
+        /// The file path of this audio clip if it's streamed. Null otherwise.
+        /// </summary>
+        public string? FilePath => _filePath;
 
         private readonly AudioDevice _device;
 
@@ -67,20 +72,31 @@ namespace Lumi2D.Audio
         }
 
         /// <summary>
-        /// Creates a streamed audio clip from a file.
+        /// Creates a streamed audio clip from a file. Forces the audio to be mono and 16 bit for simplicity. Note: WAV and OGG are recommended due to restraints with MP3 files.
         /// </summary>
         /// <param name="device">The audio device</param>
-        /// <param name="filePath">The .wwav, .mp3, or .ogg audio file.</param>
+        /// <param name="filePath">The .wav, .mp3, or .ogg audio file.</param>
         /// <exception cref="ObjectDisposedException">If the audio device is disposed</exception>
         /// <exception cref="FileNotFoundException">If the file doesn't exist</exception>
         /// <exception cref="NotSupportedException">If the file isn't .wav, .mp3 or .ogg</exception>
         public AudioClip(AudioDevice device, string filePath)
         {
+            if (device.Disposed)
+            {
+                throw new ObjectDisposedException("device");
+            }
+            if (!File.Exists(filePath))
+            {
+                throw new FileNotFoundException($"Audio file not found: {filePath}");
+            }
+            if (!AudioStream.IsSupported(filePath))
+            {
+                throw new NotSupportedException($"Audio format \"{Path.GetExtension(filePath) ?? "none"}\" is not supported!");
+            }
             _device = device;
             Handle = _device.AL.GenBuffer();
             Stream = true;
-            _stream = new AudioStream(filePath, Handle);
-            _device.AddStream(_stream);
+            _filePath = filePath;
         }
 
         /// <inheritdoc/>
@@ -95,14 +111,8 @@ namespace Lumi2D.Audio
             {
                 throw new ObjectDisposedException("device");
             }
-            if (Stream && _stream != null)
-            {
-                _device.RemoveStream(_stream);
-                _stream.Dispose();
-            }
-            _device.AL.DeleteBuffer(Handle);
+            if (!Stream) _device.AL.DeleteBuffer(Handle);
             Disposed = true;
-            GC.SuppressFinalize(this);
         }
     }
 }

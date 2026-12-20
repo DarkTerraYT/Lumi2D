@@ -62,7 +62,14 @@ namespace Lumi2D.Audio
                 {
                     lock (_streamLock)
                     {
-                        foreach (AudioStream stream in _streams) stream.Update();
+                        for (int i = _streams.Count - 1; i >= 0; i-- )
+                        {
+                            _streams[i].Update();
+                            if (_streams[i].Finished)
+                            {
+                                _streams.RemoveAt(i);
+                            }
+                        }
                     }
                 }
                 catch(Exception e)

@@ -16,6 +16,8 @@ namespace Lumi2D.Audio
         /// </summary>
         public AudioClip? Clip { get; private set; }
 
+        private AudioStream? _stream;
+
         private uint _attachedClip = 0;
 
         internal readonly uint Handle;
@@ -30,7 +32,7 @@ namespace Lumi2D.Audio
         /// </summary>
         public float Time
         {
-            get => Clip == null ? 0 : GetFloat(SourceFloat.SecOffset);
+            get => Clip == null ? 0 : Clip.Stream ?  _stream?.Time ?? 0 : GetFloat(SourceFloat.SecOffset);
             set
             {
                 if (Clip != null)
@@ -157,7 +159,7 @@ namespace Lumi2D.Audio
         } = 0;
 
         /// <summary>
-        /// Whether or not to loop audio coming from this audio source. Does not work well with streamed audio. False by default.
+        /// Whether or not to loop audio coming from this audio source. False by default.
         /// </summary>
         /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
         public bool Loop
@@ -174,7 +176,14 @@ namespace Lumi2D.Audio
                 {
                     throw new ObjectDisposedException("device");
                 }
-                _device.AL.SetSourceProperty(Handle, SourceBoolean.Looping, value);
+                if (_stream != null)
+                {
+                    _stream.Loop = value;
+                }
+                else
+                {
+                    _device.AL.SetSourceProperty(Handle, SourceBoolean.Looping, value);
+                }
             }
         }
 
@@ -231,6 +240,16 @@ namespace Lumi2D.Audio
             return v;
         }
 
+        private void ReleaseStream()
+        {
+            if (_stream == null) return;
+            _device.RemoveStream(_stream);
+            _stream.Dispose();
+            _stream = null;
+            _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, 0);
+            _attachedClip = 0;
+        }
+
         /// <summary>
         /// Plays the audio clip at the provided time
         /// </summary>
@@ -252,12 +271,27 @@ namespace Lumi2D.Audio
                 throw new ObjectDisposedException("device");
             }
             Clip = clip;
+            ReleaseStream();
             _device.AL.SourceStop(Handle);
+
+            if (clip.Stream)
+            {
+                _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, 0);
+                _device.AL.SetSourceProperty(Handle, SourceBoolean.Looping, false);
+                _attachedClip = 0;
+
+                _stream = clip.OpenStream(Handle);
+                _stream.Loop = Loop;
+                _stream.Restart((long)(time * _stream.SampleRate));
+                _device.AddStream(_stream);
+                return;
+            }
+            _device.AL.SetSourceProperty(Handle, SourceBoolean.Looping, Loop);
             if (_attachedClip != clip.Handle)
             {
                 _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, clip.Handle);
+                _attachedClip = clip.Handle;
             }
-            _attachedClip = clip.Handle;
             Play(time);
         }
         /// <summary>
@@ -274,6 +308,13 @@ namespace Lumi2D.Audio
             {
                 throw new ObjectDisposedException("device");
             }
+
+            if (Clip is { Stream: true})
+            {
+                Play(Clip, time);
+                return;
+            }
+
             _device.AL.SetSourceProperty(Handle, Silk.NET.OpenAL.SourceFloat.SecOffset, time);
             _device.AL.SourcePlay(Handle);
         }
@@ -309,6 +350,7 @@ namespace Lumi2D.Audio
             {
                 throw new ObjectDisposedException("device");
             }
+            ReleaseStream();
             _attachedClip = 0;
             _device.AL.SourceStop(Handle);
         }
@@ -342,6 +384,7 @@ namespace Lumi2D.Audio
             {
                 throw new ObjectDisposedException("device");
             }
+            ReleaseStream();
             _device.AL.DeleteSource(Handle);
             Disposed = true;
             GC.SuppressFinalize(this);

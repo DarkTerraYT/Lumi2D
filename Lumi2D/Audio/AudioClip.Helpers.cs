@@ -15,13 +15,13 @@ namespace Lumi2D.Audio
         /// <exception cref="FileNotFoundException">If the passed in file does not exist</exception>
         public static AudioClipData LoadFileData(string file)
         {
-            string ext = Path.GetExtension(file).ToLowerInvariant();
+            string ext = Path.GetExtension(file)?.ToLowerInvariant() ?? "none";
             return ext switch
             {
                 ".wav" => LoadWAV(file),
                 ".mp3" => LoadMP3(file),
                 ".ogg" => LoadOGG(file),
-                _ => throw new NotSupportedException($"File extension {ext} is not supported.")
+                _ => throw new NotSupportedException($"Audio format \"{ext}\" is not supported!")
             };
         }
 

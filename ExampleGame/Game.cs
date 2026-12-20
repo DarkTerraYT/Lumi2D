@@ -26,8 +26,10 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
     private Camera2D _camera = new Camera2D();
 
     private AudioSource? _source;
+    private AudioSource? _musicSource;
     private AudioClip? _clip;
-    
+    private AudioClip? _music;
+
     protected override void Initialize()
     {
         spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -36,10 +38,16 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
         tree = Texture2D.FromFile(GraphicsDevice, "Assets/tree.png");
         tree.Sampler = Sampler.PixelDefault;
 
+        // Audio initialization. Audio Device may be null so we check for that.
         if (AudioDevice != null)
         {
             _source = new AudioSource(AudioDevice);
-            _clip = AudioClip.LoadFromFile(AudioDevice, "Assets/pop.wav");
+            _musicSource = new AudioSource(AudioDevice);
+            _clip = AudioClip.LoadFromFile(AudioDevice, "Assets/pop.wav"); // this creates a statically loaded audio clip. Recommended for short sound effects
+            _music = new AudioClip(AudioDevice, "Assets/music.ogg"); // this creates a streamed audio clip. Recommended for larger audio files such as music to reduce memory cost and loading times.
+
+            _musicSource.Loop = true;
+            _musicSource.Play(_music);
         }
 
 

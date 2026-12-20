@@ -45,11 +45,6 @@
       <EmbeddedResource Include="Assets\inter_sans\atlassdf.png">
         <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       </EmbeddedResource>
-        <None Include="README.md">
-            <Pack>true</Pack>
-            <PackagePath>README.md</PackagePath>
-            <PackageCopyToOutput>true</PackageCopyToOutput>
-        </None>
 		<None Include="../assets/logo_full.png">
 			<Pack>true</Pack>
 			<PackagePath>assets/logo_full.png</PackagePath>

@@ -153,18 +153,19 @@ namespace Lumi2D.Core
             string? tagStr = tag?.ToString();
             string msgStr = msg?.ToString() ?? "null";
 
-            string timeStr = DateTime.Now.ToString("HH:mm::ss");
+            string timeStr = DateTime.Now.ToString("HH:mm:ss:ff");
 
             StringBuilder sb = new StringBuilder();
-            sb.AppendFormat("[%s] [%s]", timeStr, levelStr);
+            sb.Append($"[{timeStr}] [{levelStr}] ");
             if (tagStr != null)
             {
-                sb.AppendFormat("[%s] ", tagStr);
+                sb.Append($"[{tagStr}] ");
             }
             sb.Append(msgStr);
             if (Colors.TryGetValue(level, out ConsoleColor c))
                 Console.ForegroundColor = c;
             Console.WriteLine(sb.ToString());
+            Console.ResetColor();
             if (WriteToFile)
             {
                 lock (_lock)
