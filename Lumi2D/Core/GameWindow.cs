@@ -78,7 +78,14 @@ public class GameWindow : IDisposable
 
         if (options.GameInfo.EnableAudio)
         {
-            AudioDevice = new AudioDevice();
+            try
+            {
+                AudioDevice = new AudioDevice();
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"Failed to create Audio Device! {e}", "Lumi2D");
+            }
         }
 
         Options = options;
@@ -169,7 +176,15 @@ public class GameWindow : IDisposable
     /// </summary>
     public void Run()
     {
-        SilkWindow.Run();
+        try
+        {
+            SilkWindow.Run();
+        }
+        catch(Exception e)
+        {
+            Logger.Crash($"Unhandled exception: {e}");
+            Close();
+        }
     }
 
     private void OnLoad()
@@ -217,7 +232,7 @@ public class GameWindow : IDisposable
     protected virtual void Initialize() {}
 
     /// <summary>
-    /// Close the window
+    /// Closes the window.
     /// </summary>
     public void Close()
     {
