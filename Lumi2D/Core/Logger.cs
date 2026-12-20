@@ -212,7 +212,7 @@ namespace Lumi2D.Core
             {
                 Directory.CreateDirectory(LogDirectory);
             }
-            File.WriteAllText(Path.Combine(LogDirectory, "crash_" + DateTime.Now.ToString("yy:MM:dd_hh:mm:ss:ff") + ".txt"), msg?.ToString() ?? "null");
+            File.WriteAllText(Path.Combine(LogDirectory, "crash_" + DateTime.Now.ToString("yy-MM-dd_hh-mm-ss-ff") + ".txt"), msg?.ToString() ?? "null");
         }
     }
 }
