@@ -60,7 +60,11 @@ namespace Lumi2D.Core
                     {
                         using StreamReader reader = new StreamReader(_stream!, leaveOpen: true);
                         _stream!.Position = 0;
-                        File.WriteAllText(Path.Combine(LogDirectory, $"{StartTime:yy-MM-dd_hh-mm-ss-ff}.log"), reader.ReadToEnd());
+                        string txt = reader.ReadToEnd();
+                        if (!string.IsNullOrEmpty(txt)) 
+                        {
+                            File.WriteAllText(Path.Combine(LogDirectory, $"{StartTime:yy-MM-dd_hh-mm-ss-ff}.log"), txt);
+                        }
                     }
                     _writer.Dispose();
                 }
