@@ -25,6 +25,33 @@ namespace Lumi2D.Audio
         internal Device* Device { get; private set; }
         internal Context* Context { get; private set; }
 
+        /// <summary>
+        /// How many world units (by default pixels) is equal to one meter. Used only for the doppler effect, not panning or attenuation
+        /// </summary>
+        public float UnitsPerMeter
+        {
+            get;
+            set
+            {
+                AL.SpeedOfSound(SpeedOfSound * value);
+                field = value;
+            }
+        } = 1;
+
+        private const float SpeedOfSound = 343.3f;
+
+        /// <summary>
+        /// How much to multiply every velocity. 0 (default) disables it, 1 is accurate to the real world.
+        /// </summary>
+        public float DopplerFactor
+        {
+            get;
+            set
+            {
+                AL.DopplerFactor(value);
+                field = value;
+            }
+        } = 0;
 
         private static AudioDevice? _current;
 
@@ -130,6 +157,7 @@ namespace Lumi2D.Audio
             }
             _current = this;
             AL = AL.GetApi(true);
+            AL.DopplerFactor(0);
             ALC = ALContext.GetApi(true);
             Device = ALC.OpenDevice(deviceName);
             if (Device == null)

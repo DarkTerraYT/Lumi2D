@@ -2,7 +2,6 @@
 using Lumi2D.Audio;
 using Lumi2D.Core;
 using Lumi2D.Core.Enums;
-using Lumi2D.Core.Extensions;
 using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
 using Lumi2D.Text;
@@ -46,7 +45,7 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
         // use MSAA on the edges of quads
         GraphicsDevice.UseMultisampling = true;
         // Load our tree image from the Assets/tree.png file
-        tree = Texture2D.FromFile(GraphicsDevice, "Assets/tree.png");
+        tree = Texture2D.FromFile(GraphicsDevice, "resources/tree.png");
         // Use nearest sampling
         tree.Sampler = Sampler.PixelDefault;
 
@@ -56,11 +55,16 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
             _source = new AudioSource(AudioDevice); // creates an audio source we can use to play audio. Each audio source can only play one audio clip at a time.
             _musicSource = new AudioSource(AudioDevice);
             _voiceSource = new AudioSource(AudioDevice);
-            _clip = AudioClip.LoadFromFile(AudioDevice, "Assets/pop.wav"); // this creates a statically loaded audio clip. Recommended for short sound effects
+            _clip = AudioClip.LoadFromFile(AudioDevice, "resources/pop.wav"); // this creates a statically loaded audio clip. Recommended for short sound effects
             _voice = new AudioClip(AudioDevice, [], (int)InputDevice.SampleRate, 1);
             _mic = new InputDevice(AudioDevice);
-            _music = new AudioClip(AudioDevice, "Assets/music.mp3"); // this creates a streamed audio clip. Recommended for larger audio files such as music to reduce memory cost and loading times.
-            _mic.Mute();
+            _music = new AudioClip(AudioDevice, "resources/music.ogg"); // this creates a streamed audio clip. Recommended for larger audio files such as music to reduce memory cost and loading times.
+            _musicSource.RelativePosition = true; // stops our music from panning
+            _mic.Mute(); // Stops receiving input from the mic
+            // Make our pop sound spatial
+            _source.ReferenceDistance = 32; // The 
+            _source.MaxDistance = 200;
+            _source.RolloffFactor = 1;
 
             // makes the music loop forever
             _musicSource.Loop = true;
@@ -94,22 +98,28 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
     protected override void Update(double deltaTime)
     {
         // Check for keyboard input
+        Vector2Double playerVelocity = Vector2.Zero;
         if (Keyboard.IsDown(Keys.A))
         {
-            _playerPosition.X -= (100 * deltaTime);
+            playerVelocity.X -= 1;
         }
         if (Keyboard.IsDown(Keys.D))
         {
-            _playerPosition.X += (100 * deltaTime);
+            playerVelocity.X += 1;
         }
         if (Keyboard.IsDown(Keys.W))
         {
-            _playerPosition.Y -= (100 * deltaTime);
+            playerVelocity.Y -= 1;
         }
         if (Keyboard.IsDown(Keys.S))
         {
-            _playerPosition.Y += (100 * deltaTime);
+            playerVelocity.Y += 1;
         }
+
+        playerVelocity = playerVelocity.Normalized() * 100 * deltaTime;
+        _playerPosition += playerVelocity;
+        AudioDevice?.Listener.Velocity = playerVelocity;
+        AudioDevice?.Listener.Position = _playerPosition;
 
         // check for mouse input
         if (Mouse.IsPressed(MouseButtons.Left))

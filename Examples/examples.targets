@@ -1,0 +1,22 @@
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<!--Console window in debug mode, no console window in release mode-->
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<OutputType>Exe</OutputType>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<OutputType>WinExe</OutputType>
+	</PropertyGroup>
+
+	<!--Reference Lumi2D-->
+	<ItemGroup>
+		<ProjectReference Include="..\..\Lumi2D\Lumi2D.csproj"/>
+	</ItemGroup>
+
+	<!--Copy resources to build folder-->
+	<ItemGroup>
+		<None Update="resources\**">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+</Project>

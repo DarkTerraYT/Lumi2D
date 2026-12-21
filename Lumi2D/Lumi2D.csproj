@@ -73,6 +73,7 @@
         <Authors>LerpMcGerk</Authors>
         <Description>Lumi2D is a simple 2D game framework written in C# (.NET 10)</Description>
         <PackageReadmeFile>nugetreadme.md</PackageReadmeFile>
+		<PackageReleaseNotes></PackageReleaseNotes>
         <PackageLicenseExpression>Zlib</PackageLicenseExpression>
         <PackageIcon>Assets/logo_x64.png</PackageIcon>
         <RepositoryUrl>https://github.com/DarkTerraYT/Lumi2D.git</RepositoryUrl>

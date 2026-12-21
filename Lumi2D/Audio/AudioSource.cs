@@ -1,4 +1,5 @@
-﻿using Lumi2D.Core.Math;
+﻿using Lumi2D.Core;
+using Lumi2D.Core.Math;
 using Silk.NET.OpenAL;
 using System;
 using System.Collections.Generic;
@@ -72,7 +73,7 @@ namespace Lumi2D.Audio
             }
         } = 1;
         /// <summary>
-        /// The velocity of this audio source. Important for the doppler effect. 0,0 by default
+        /// The velocity of this audio source. Important for the doppler effect. This value is in world units (which by default is 1 unit = 1 pixel, but <see cref="Camera2D.OrthographicHeight"/> changes this). 0,0 by default
         /// </summary>
         /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
         public Vector2 Velocity
@@ -93,7 +94,7 @@ namespace Lumi2D.Audio
             }
         }
         /// <summary>
-        /// The position of this audio source. Important for spatial audio. Stereo audio clips will not pan but will still have attenuation. 0,0 by default
+        /// The position of this audio source. Important for spatial audio. Stereo audio clips will not pan but will still have attenuation. This value is in world units (which by default is 1 unit = 1 pixel, but <see cref="Camera2D.OrthographicHeight"/> changes this). 0,0 by default 
         /// </summary>
         /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
         public Vector2 Position
@@ -137,7 +138,7 @@ namespace Lumi2D.Audio
         }
 
         /// <summary>
-        /// Controls how quickly sound from this audio source attenuates (fades). Value is in world units. 0 means no attenuation. 0 by default.
+        /// Controls how quickly sound from this audio source attenuates (fades), higher value faster attenuation. This is a unitless multiplier. 0 means no attenuation. 0 by default.
         /// </summary>
         /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
         public float RolloffFactor
@@ -155,6 +156,50 @@ namespace Lumi2D.Audio
                     throw new ObjectDisposedException("device");
                 }
                 _device.AL.SetSourceProperty(Handle, SourceFloat.RolloffFactor, value);
+            }
+        } = 0;
+
+        /// <summary>
+        /// How far away the audio will have max volume for. This value is in world units (which by default is 1 unit = 1 pixel, but <see cref="Camera2D.OrthographicHeight"/> changes this)
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public float ReferenceDistance
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceFloat.ReferenceDistance, value);
+            }
+        } = 0;
+
+        /// <summary>
+        /// The maximum distance the clip can be heard from. Beyond this distance it's silent. This value is in world units (which by default is 1 unit = 1 pixel, but <see cref="Camera2D.OrthographicHeight"/> changes this)
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
+        public float MaxDistance
+        {
+            get;
+            set
+            {
+                field = value;
+                if (Disposed)
+                {
+                    throw new ObjectDisposedException("Audio Source");
+                }
+                if (_device.Disposed)
+                {
+                    throw new ObjectDisposedException("device");
+                }
+                _device.AL.SetSourceProperty(Handle, SourceFloat.MaxDistance, value);
             }
         } = 0;
 
