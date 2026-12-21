@@ -2,32 +2,43 @@
     <a href="#"><img align="center" src="assets/logo_full.png"></a>
 </h1>
 <div align="center">
-Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after my dog, Lumi. Currently, only rendering with OpenGL 3.3 and input is added, but more such as audio, an (optional) asset pipeline, (optional) scene and actor system, and other rendering APIs such as OpenGL ES 3.0 will be added in the future.
+Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after my dog, Lumi. Currently, only rendering with OpenGL 3.3, input and audio are added, but, an (optional) asset pipeline, (optional) scene and actor system, and other rendering APIs such as OpenGL ES 3.0 will be added in the future.
+</div>
+
+<div align="center">
+
+[![NuGet Version](https://img.shields.io/nuget/v/LerpMcGerk.Lumi2D)](https://nuget.org/packages/LerpMcGerk.Lumi2D)
+[![Join the Discord](https://img.shields.io/badge/chat%20on-discord-7289DA)](https://discord.gg/5d7xxjEdpP)
+
 </div>
 
 <div>
 <h1 align="center">Lumi2D Features</h1>
 
-**Rendering**
-
 - Batched sprite rendering via SpriteBatch
 - Sprite Font, SDF and MSDF rendering
 - Direct Access to the OpenGL API to create lower level rendering code directly (note: this will be eventually replaced with a Lumi2D rendering api)
 - Custom cursor images
-
-**Windowing / Input**
-
 - Cross-platform windowing via GLFW
 - Mouse Input
 - Keyboard Input
+- Static and streamed audio clips
+- Audio input
+- Logging
+
+**New in 0.3.0**
+
+- Logging
+- Static and streamed audio clips
+- Audio input
 
 **Next To Come**
 
 - Lightweight physics
-- Audio
 - Actor-component + scene system
 - Asset pipeline
 - Extra built-in tools for drawing sprites
+- And more!
 </div>
 
 <div>
@@ -58,5 +69,5 @@ Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after m
 
 <div>
 <h1 align="center">Licensing</h1>
-The Lumi2D project is under the very unrestrictive zlib license and all depedencies are under an MIT/zlib/X11 license. The ExampleGame project is under the MIT license
+The Lumi2D project is under the very unrestrictive zlib license and all depedencies are under an MIT/zlib/X11 license, except for OpenAL Soft, which uses an LGPL-2.0 license. The ExampleGame project is under the MIT license
 </div>

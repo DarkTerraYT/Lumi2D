@@ -111,6 +111,11 @@ public class GraphicsDevice
     }
     
     private IWindow _window;
+
+    /// <summary>
+    /// Advanced: access to the OpenGL 3.3 API. Any state manually changed you will own.
+    /// </summary>
+    /// <remarks>This may be removed at any time in the case OpenGL is no longer the sole api.</remarks>
     public GL OpenGL;
     
     /// <summary>

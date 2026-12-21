@@ -4,7 +4,7 @@ on:
     branches: [dev]
 
 jobs:
-  deplay:
+  deploy:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -18,5 +18,5 @@ jobs:
       
       - name: Pack with Symbols
         run: >
-          dontnet pack Lumi2D/Lumi2D.csproj -c Release -o ./out 
+          dotnet pack Lumi2D/Lumi2D.csproj -c Release -o ./out 
           --include-symbols -p:SymbolPackageFormet=snupkg
