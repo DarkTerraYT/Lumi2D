@@ -289,7 +289,7 @@ public class GameWindow : IDisposable
     }
 
     /// <summary>
-    /// Override this method to cleanup anything your game may use (such as an <see cref="AudioDevice"/>)
+    /// Override this method to cleanup anything your game may use (such as an <see cref="AudioDevice"/> not created by Lumi2D)  when the window is disposed.
     /// </summary>
     public virtual void Cleanup()
     {
@@ -299,6 +299,7 @@ public class GameWindow : IDisposable
     void IDisposable.Dispose()
     {
         Cleanup();
+        AudioDevice?.Dispose();
         SilkWindow?.Dispose();
         _inputContext?.Dispose();
     }

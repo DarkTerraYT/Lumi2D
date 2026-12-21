@@ -1,8 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lumi2D", "Lumi2D\Lumi2D.csproj", "{B81ED272-4730-49A7-B929-9D34610E4873}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExampleGame", "Examples\ExampleGame\ExampleGame.csproj", "{F8C9BF91-6AE8-48DF-83A9-CB742701F91E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GettingStarted", "Examples\GettingStarted\GettingStarted.csproj", "{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -18,5 +23,15 @@ Global
 		{F8C9BF91-6AE8-48DF-83A9-CB742701F91E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8C9BF91-6AE8-48DF-83A9-CB742701F91E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8C9BF91-6AE8-48DF-83A9-CB742701F91E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F9C1FA76-1085-40BD-9AF0-BB2FEB9EC7B4}
 	EndGlobalSection
 EndGlobal
