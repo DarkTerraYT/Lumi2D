@@ -20,7 +20,65 @@ public struct Vector2(float x, float y) : IEquatable<Vector2>
     public float Y = y;
 
     public Vector2D<float> Silk => new(X, Y);
-    
+
+    /// <summary>
+    /// The squared euclidian length of this vector
+    /// </summary>
+    public float DistanceSquared => (X * X) + (Y * Y);
+
+    /// <summary>
+    /// The euclidian length of this vector
+    /// </summary>
+    public float Distance => MathF.Sqrt(DistanceSquared);
+
+    /// <inheritdoc cref="Distance"/>
+    public float Magnitude => Distance;
+
+    /// <summary>
+    /// Returns a normalized (magnitude of 1) version of this vector. This vector is in the same direction. Returns a zero vector if the vector is too small to be normalized
+    /// </summary>
+    public Vector2 Normalized()
+    {
+        float dist = Distance; // calculate distance once
+        if (dist == 0) // can't divide by zero and if the distance is zero then this must be a zero vector
+        {
+            return Zero;
+        }
+
+        // assuming vector 3, 4
+        float newX = X / dist; // 3 / 5 = 0.6 
+        float newY = Y / dist; // 4 / 5 = 0.8
+        // sqrt(0.6^2 + 0.8^2) = 1
+
+        return new Vector2(newX, newY);
+    }
+    /// <summary>
+    /// Returns a normalized (magnitude of 1) version of this vector.
+    /// </summary>
+    /// <param name="other">The other vector</param>
+    /// <param name="normalize">Whether to normalize both vectors</param>
+    public float DotProduct(Vector2 other, bool normalize = false)
+    {
+        Vector2 a = normalize ? Normalized() : this;
+        Vector2 b = normalize ? other.Normalized() : other;
+
+        return (a.X * b.X) + (a.Y * b.Y);
+    }
+
+    /// <summary>
+    /// Returns the cross product of this vector and another
+    /// </summary>
+    /// <param name="other">The other vector</param>
+    public float Cross(Vector2 other)
+    {
+        return (X * other.Y) - (Y * other.X);
+    }
+    /// <summary>
+    /// Returns the cross product of this vector and another with both components equal to other
+    /// </summary>
+    /// <param name="other">The x and y value of the other vector</param>
+    public float Cross(float other) => Cross(One * other);
+
     /// <summary>
     /// A vector2 with both values as 0.
     /// </summary>

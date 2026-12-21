@@ -19,7 +19,65 @@ public struct Vector2Double(double x, double y) : IEquatable<Vector2Double>
     public double Y = y;
     
     public Vector2D<double> Silk => new Vector2D<double>(X, Y);
-    
+
+    /// <summary>
+    /// The squared euclidian length of this vector
+    /// </summary>
+    public double DistanceSquared => (X * X) + (Y * Y);
+
+    /// <summary>
+    /// The euclidian length of this vector
+    /// </summary>
+    public double Distance => System.Math.Sqrt(DistanceSquared);
+
+    /// <inheritdoc cref="Distance"/>
+    public double Magnitude => Distance;
+
+    /// <summary>
+    /// Returns a normalized (magnitude of 1) version of this vector. This vector is in the same direction. Returns a zero vector if the vector is too small to be normalized
+    /// </summary>
+    public Vector2Double Normalized()
+    {
+        double dist = Distance; // calculate distance once
+        if (dist == 0) // can't divide by zero and if the distance is zero then this must be a zero vector
+        {
+            return Zero;
+        }
+
+        // assuming vector 3, 4
+        double newX = X / dist; // 3 / 5 = 0.6 
+        double newY = Y / dist; // 4 / 5 = 0.8
+        // sqrt(0.6^2 + 0.8^2) = 1
+
+        return new Vector2Double(newX, newY);
+    }
+    /// <summary>
+    /// Returns a normalized (magnitude of 1) version of this vector.
+    /// </summary>
+    /// <param name="other">The other vector</param>
+    /// <param name="normalize">Whether to normalize both vectors</param>
+    public double DotProduct(Vector2Double other, bool normalize = false)
+    {
+        Vector2Double a = normalize ? Normalized() : this;
+        Vector2Double b = normalize ? other.Normalized() : other;
+
+        return (a.X * b.X) + (a.Y * b.Y);
+    }
+
+    /// <summary>
+    /// Returns the cross product of this vector and another
+    /// </summary>
+    /// <param name="other">The other vector</param>
+    public double Cross(Vector2Double other)
+    {
+        return (X * other.Y) - (Y * other.X);
+    }
+    /// <summary>
+    /// Returns the cross product of this vector and another with both components equal to other
+    /// </summary>
+    /// <param name="other">The x and y value of the other vector</param>
+    public double Cross(double other) => Cross(One * other);
+
     /// <summary>
     /// A vector2 with both values as 0.
     /// </summary>
