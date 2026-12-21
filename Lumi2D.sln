@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExampleGame", "Examples\Exa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GettingStarted", "Examples\GettingStarted\GettingStarted.csproj", "{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Platformer", "Examples\Platformer\Platformer.csproj", "{AB465C8D-2F21-8FA3-BB23-5D56632697E4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5F94F74E-EA2D-CFAB-1166-C5E358CACD82}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AB465C8D-2F21-8FA3-BB23-5D56632697E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB465C8D-2F21-8FA3-BB23-5D56632697E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB465C8D-2F21-8FA3-BB23-5D56632697E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB465C8D-2F21-8FA3-BB23-5D56632697E4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
