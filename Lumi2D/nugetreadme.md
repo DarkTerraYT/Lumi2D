@@ -42,4 +42,4 @@ Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after m
 
 # Licensing
 
-The Lumi2D project is under the very unrestrictive zlib license and all depedencies are under an MIT/zlib/X11 license. The ExampleGame project is under the MIT license
+The Lumi2D project is under the very unrestrictive zlib license and all depedencies are under an MIT/zlib/X11 license, except for OpenAL Soft, which uses an LGPL-2.0 license. The ExampleGame project is under the MIT license

@@ -96,13 +96,6 @@ public class GameWindow : IDisposable
     /// </summary>
     public float Time => (float)SilkWindow.Time;
 
-    private float _timeLastFrame = 0;
-
-    /// <summary>
-    /// The time since last frame
-    /// </summary>
-    public float DeltaTime { get; private set; }
-
     /// <summary>
     /// The GameWindowOptions this window was created with.
     /// </summary>
@@ -215,7 +208,6 @@ public class GameWindow : IDisposable
         _mainMouse.MouseDown += OnMouseDown;
         _mainMouse.MouseUp += OnMouseUp;
         _mainMouse.Scroll += OnScroll;
-        _timeLastFrame = Time;
         Initialize();
     }
 
@@ -263,8 +255,6 @@ public class GameWindow : IDisposable
 
     private void OnUpdate(double deltaTime)
     {
-        DeltaTime = Time - _timeLastFrame;
-        _timeLastFrame = Time;
         Update(deltaTime);
     }
 

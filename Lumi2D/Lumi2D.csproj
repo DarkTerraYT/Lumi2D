@@ -73,7 +73,23 @@
         <Authors>LerpMcGerk</Authors>
         <Description>Lumi2D is a simple 2D game framework written in C# (.NET 10)</Description>
         <PackageReadmeFile>nugetreadme.md</PackageReadmeFile>
-		<PackageReleaseNotes></PackageReleaseNotes>
+		<PackageReleaseNotes>
+			Lumi2D Audio Update (0.3.0)
+
+			Additions:
+			- A thread safe logger
+			- Audio output + input
+			- Streamed and statically loaded audio clips
+			- Missing features from Vectors (Distance, DistanceSquared, Normalized, Cross Multiply, Dot Product)
+			- Added a property to GameWindow that gives you the total time the window has existed
+
+			Changes:
+			- Fixed an issue where NullReferenceException could be thrown if no mouse was found
+			
+			Note: Lumi2D now uses OpenAL Soft, which has an LGPL-2.0 license. Please ensure your project follows it for specifically OpenAL Soft. By default, it should. Note that you cannot package your project as a single executable file.
+
+			If you find any bugs or have a suggestion please make a new issue here: https://github.com/DarkTerraYT/Lumi2D/issues/newhttps://github.com/DarkTerraYT/Lumi2D/issues/new or join the discord server: https://discord.gg/5d7xxjEdpP
+		</PackageReleaseNotes>
         <PackageLicenseExpression>Zlib</PackageLicenseExpression>
         <PackageIcon>Assets/logo_x64.png</PackageIcon>
         <RepositoryUrl>https://github.com/DarkTerraYT/Lumi2D.git</RepositoryUrl>
