@@ -1,5 +1,10 @@
 ﻿using Lumi2D.Core;
 using Silk.NET.OpenAL;
+using Silk.NET.OpenAL.Extensions.Creative;
+using Silk.NET.OpenAL.Extensions.Enumeration;
+using Silk.NET.OpenAL.Extensions.EXT;
+using Silk.NET.OpenAL.Extensions.EXT.Enumeration;
+using Silk.NET.OpenAL.Extensions.Soft;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,9 +20,11 @@ namespace Lumi2D.Audio
         /// Advanced: Provides access to the OpenAL 1.1 API. Any state manually changed using this you own.
         /// </summary>
         public AL AL { get; }
-        public ALContext ALC { get; }
-        internal Device* Device { get; }
-        internal Context* Context { get; }
+        internal ALContext ALC { get; }
+        internal Capture? Capture { get; }
+        internal Device* Device { get; private set; }
+        internal Context* Context { get; private set; }
+
 
         private static AudioDevice? _current;
 
@@ -32,10 +39,12 @@ namespace Lumi2D.Audio
         public bool Disposed { get; private set; }
 
         private List<AudioStream> _streams = [];
+        private List<InputDevice> _inputs = [];
         private object _streamLock = new();
+        private object _inputLock = new();
 
 
-        private Thread? _streamThread;
+        private Thread? _workerThread;
         private volatile bool _stopStreaming;
         private readonly ManualResetEventSlim _wake = new(false);
 
@@ -51,6 +60,22 @@ namespace Lumi2D.Audio
             lock (_streamLock)
             {
                 _streams.Remove(stream);
+            }
+        }
+
+        internal void AddInputDevice(InputDevice inputDevice)
+        {
+            lock (_inputLock)
+            {
+                _inputs.Add(inputDevice);
+            }
+        }
+
+        internal void RemoveInputDevice(InputDevice inputDevice)
+        {
+            lock (_inputLock)
+            {
+                _inputs.Remove(inputDevice);
             }
         }
 
@@ -76,6 +101,20 @@ namespace Lumi2D.Audio
                 {
                     Logger.Error($"Audio streaming error: {e}", "Lumi2D");
                 }
+                try
+                {
+                    lock (_inputs)
+                    {
+                        foreach (InputDevice input in _inputs)
+                        {
+                            input.Update();
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.Error($"Audio input error: {e}", "Lumi2D");
+                }
                 _wake.Wait(20);
             }
         }
@@ -83,7 +122,7 @@ namespace Lumi2D.Audio
         /// <summary>
         /// Creates an audio device
         /// </summary>
-        public AudioDevice()
+        public AudioDevice(string? deviceName = null)
         {
             if (_current?.Disposed == false)
             {
@@ -92,24 +131,111 @@ namespace Lumi2D.Audio
             _current = this;
             AL = AL.GetApi(true);
             ALC = ALContext.GetApi(true);
-            Device = ALC.OpenDevice(null);
+            Device = ALC.OpenDevice(deviceName);
             if (Device == null)
             {
                 throw new InvalidOperationException("No audio device avaliable");
             }
             Context = ALC.CreateContext(Device, null);
             ALC.MakeContextCurrent(Context);
+            Logger.Info($"Successfully created device {GetDeviceName()}", "Lumi2D");
+            Logger.Info($"Audio Backend: {AL.GetStateProperty(StateString.Version)}", "Lumi2D");
+            Logger.Info($"Audio Vendor: {AL.GetStateProperty(StateString.Vendor)}", "Lumi2D");
             Listener = new AudioListener(this);
 
-            _streamThread = new Thread(UpdateStreamedAudio)
+            if (ALC.TryGetExtension(null, out Capture capture))
+            {
+                Capture = capture;
+                Logger.Info("Successfully loaded OpenAL Capture");
+            }
+            else
+            {
+                Logger.Warn("OpenAL Capture is not available. Input devices will not work.", "Lumi2D");
+            }
+
+            _workerThread = new Thread(UpdateStreamedAudio)
             {
                 Name = "Audio Streaming",
                 IsBackground = true,
                 Priority = ThreadPriority.AboveNormal
             };
-            _streamThread.Start();
+            _workerThread.Start();
         }
 
+        /// <summary>
+        /// Sets the device to the one with the provided name, or the default if null.
+        /// </summary>
+        /// <param name="name">The name of the device or null for the default</param>
+		/// <returns>If the switch was successful</returns>
+        public bool SetDevice(string? name)
+        {
+            if (!ALC.TryGetExtension<ReopenDevices>(Device, out var reopen))
+            {
+                return false;
+            }
+
+            lock (_streamLock) // pause streaming thread until device switch is complete
+            {
+                return reopen.ReopenDevice(Device, name, null);
+            }
+        }
+
+        /// <summary>
+        /// Gets the name of the current device
+        /// </summary>
+        public string GetDeviceName() => ALC.GetContextProperty(Device, GetContextString.DeviceSpecifier);
+        /// <summary>
+		/// Gets every input device name or an empty list if the required extension is missing.
+		/// </summary>
+		public static IReadOnlyList<string> GetInputDevices()
+        {
+            ALContext alc = ALContext.GetApi(true);
+            if (alc.TryGetExtension<CaptureEnumerationEnumeration>(null, out var ext))
+            {
+                return ext.GetStringList(GetCaptureContextStringList.CaptureDeviceSpecifiers).ToList();
+            }
+            return [];
+        }
+        /// <summary>
+        /// Gets the name of the default input device or null if the required extension is missing
+        /// </summary>
+        public static string? GetDefaultInputDevice()
+        {
+            using var alc = ALContext.GetApi(true);
+
+            return alc.TryGetExtension<CaptureEnumerationEnumeration>(null, out var c)
+                ? c.GetString(null, GetCaptureEnumerationContextString.DefaultCaptureDeviceSpecifier)
+                : null;
+        }
+
+        /// <summary>
+        /// Gets every output device name or an empty list if the required extension(s) are missing
+        /// </summary>
+        public static IReadOnlyList<string> GetOutputDevices()
+        {
+            ALContext alc = ALContext.GetApi(true);
+            if (alc.TryGetExtension<EnumerateAll>(null, out var all))
+                return all.GetStringList(GetEnumerateAllContextStringList.AllDevicesSpecifier).ToList();
+            if (alc.TryGetExtension<Enumeration>(null, out var enumeration))
+            {
+                return enumeration.GetStringList(GetEnumerationContextStringList.DeviceSpecifiers).ToList();
+            }
+            return [];
+        }
+        /// <summary>
+        /// Gets the name of the default output device or null if the required extension(s) are missing
+        /// </summary>
+        public static string? GetDefaultOutputDevice()
+        {
+            var alc = ALContext.GetApi(true);
+            if (alc.TryGetExtension<EnumerateAll>(null, out var all))
+                return all.GetString(null, GetEnumerateAllContextString.DefaultAllDevicesSpecifier);
+            if (alc.TryGetExtension<Enumeration>(null, out var enumeration))
+            {
+                return enumeration.GetString(null, GetEnumerationContextString.DefaultDeviceSpecifier);
+            }
+            return null;
+        }
         /// <inheritdoc/>
         public void Dispose()
         {
@@ -117,7 +243,7 @@ namespace Lumi2D.Audio
 
             _stopStreaming = true;
             _wake.Set();
-            _streamThread?.Join();
+            _workerThread?.Join();
 
             Disposed = true;
             ALC.MakeContextCurrent(null);

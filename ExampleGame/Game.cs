@@ -26,9 +26,16 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
     private Camera2D _camera = new Camera2D();
 
     private AudioSource? _source;
+    private AudioSource? _voiceSource;
     private AudioSource? _musicSource;
     private AudioClip? _clip;
     private AudioClip? _music;
+
+    private AudioClip _voice;
+    private InputDevice _mic;
+
+    private short[] _micBuffer = new short[InputDevice.SampleRate * 2];
+    private float _hearTime = -1;
 
     protected override void Initialize()
     {
@@ -48,8 +55,12 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
         {
             _source = new AudioSource(AudioDevice); // creates an audio source we can use to play audio. Each audio source can only play one audio clip at a time.
             _musicSource = new AudioSource(AudioDevice);
+            _voiceSource = new AudioSource(AudioDevice);
             _clip = AudioClip.LoadFromFile(AudioDevice, "Assets/pop.wav"); // this creates a statically loaded audio clip. Recommended for short sound effects
+            _voice = new AudioClip(AudioDevice, [], (int)InputDevice.SampleRate, 1);
+            _mic = new InputDevice(AudioDevice);
             _music = new AudioClip(AudioDevice, "Assets/music.mp3"); // this creates a streamed audio clip. Recommended for larger audio files such as music to reduce memory cost and loading times.
+            _mic.Mute();
 
             // makes the music loop forever
             _musicSource.Loop = true;
@@ -106,6 +117,36 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
             foreach (var button in _buttons)
             {
                 button.MouseClicked(Mouse);
+            }
+        }
+
+        // If the audio device is null then all audio things are null
+        if (AudioDevice != null)
+        {
+            if (Keyboard.IsDown(Keys.H))
+            {
+                // record input audio
+                _mic?.Unmute();
+                _hearTime = Time;
+            }
+            if (_hearTime != -1)
+            {
+                // if it's been 0.5 seconds
+                if (Time - _hearTime > 0.5f)
+                {
+                    // mute microphone (stop receiving input)
+                    _mic.Mute();
+                    // read the data into our buffer
+                    int n = _mic.Read(_micBuffer.AsSpan());
+                    // stop the source to allow us to update our audio clip
+                    _voiceSource!.Stop();
+                    // set the data of the clip to our input data
+                    _voice.SetData(_micBuffer.AsSpan(0, n), (int)InputDevice.SampleRate);
+                    // play the source again so we can hear
+                    _voiceSource!.Play(_voice);
+                    // stop this from running infinitely
+                    _hearTime = -1;
+                }
             }
         }
     }

@@ -213,7 +213,7 @@ namespace Lumi2D.Audio
         /// <summary>
         /// Creates an audio source
         /// </summary>
-        /// <param name="device">The audio device<param>
+        /// <param name="device">The audio device</param>
         /// <exception cref="ObjectDisposedException">If the audio device is disposed</exception>
         public AudioSource(AudioDevice device)
         {
@@ -351,6 +351,7 @@ namespace Lumi2D.Audio
                 throw new ObjectDisposedException("device");
             }
             ReleaseStream();
+            _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, 0);
             _attachedClip = 0;
             _device.AL.SourceStop(Handle);
         }

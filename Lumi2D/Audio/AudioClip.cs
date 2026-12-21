@@ -32,6 +32,8 @@ namespace Lumi2D.Audio
 
         private readonly AudioDevice _device;
 
+        private bool _mono = false;
+
         /// <summary>
         /// If this audio clip was already disposed.
         /// </summary>
@@ -69,6 +71,7 @@ namespace Lumi2D.Audio
             {
                 device.AL.BufferData(Handle, channels == 2 ? Silk.NET.OpenAL.BufferFormat.Stereo16 : Silk.NET.OpenAL.BufferFormat.Mono16, ptr, pcm.Length * sizeof(short), sampleRate);
             }
+            _mono = channels == 1;
         }
 
         /// <summary>
@@ -97,6 +100,20 @@ namespace Lumi2D.Audio
             Handle = _device.AL.GenBuffer();
             Stream = true;
             _filePath = filePath;
+        }
+
+        /// <summary>
+        /// Sets the buffer data if this clip isn't streamed. 
+        /// </summary>
+        /// <param name="pcm">PCM data. Should have the same number of channels the clip was created with</param>
+        /// <param name="sampleRate">The sample rate of the data</param>
+        public unsafe void SetData(ReadOnlySpan<short> pcm, int sampleRate)
+        {
+            if (Stream) return;
+            fixed (short* ptr = pcm) 
+            {
+                _device.AL.BufferData(Handle, _mono ? Silk.NET.OpenAL.BufferFormat.Mono16 : Silk.NET.OpenAL.BufferFormat.Stereo16, ptr, pcm.Length * sizeof(short), sampleRate);
+            }
         }
 
         /// <inheritdoc/>

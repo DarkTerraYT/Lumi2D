@@ -2,7 +2,14 @@
     <a href="#"><img align="center" src="assets/logo_full.png"></a>
 </h1>
 <div align="center">
-Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after my dog, Lumi. Currently, only rendering with OpenGL 3.3 and input is added, but more such as audio, an (optional) asset pipeline, (optional) scene and actor system, and other rendering APIs such as OpenGL ES 3.0 will be added in the future.
+Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after my dog, Lumi. Currently, only rendering with OpenGL 3.3, input and audio are added, but, an (optional) asset pipeline, (optional) scene and actor system, and other rendering APIs such as OpenGL ES 3.0 will be added in the future.
+</div>
+
+<div align="center">
+
+[![NuGet Version](https://img.shields.io/nuget/v/LerpMcGerk.Lumi2D)](https://nuget.org/packages/LerpMcGerk.Lumi2D)
+[![Join the Discord](https://img.shields.io/badge/chat%20on-discord-7289DA)](https://discord.gg/5d7xxjEdpP)
+
 </div>
 
 <div>
@@ -16,12 +23,14 @@ Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after m
 - Mouse Input
 - Keyboard Input
 - Static and streamed audio clips
+- Audio input
 - Logging
 
 **New in 0.3.0**
 
 - Logging
 - Static and streamed audio clips
+- Audio input
 
 **Next To Come**
 
