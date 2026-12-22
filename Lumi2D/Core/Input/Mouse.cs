@@ -22,7 +22,7 @@ public class Mouse
         get => _position;
         internal set
         {
-            _delta = _position - value;
+            _delta = value - _position;
             _position = value;
         }
     }
@@ -42,7 +42,7 @@ public class Mouse
         get => _scrollPosition;
         internal set
         {
-            _scrollDelta = _scrollPosition - value;
+            _scrollDelta = value - _scrollPosition;
             _scrollPosition = value;
         }
     }
