@@ -178,5 +178,4 @@ public class GraphicsDevice
     {
         OpenGL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
     }
-    
 }

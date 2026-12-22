@@ -7,8 +7,6 @@ using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using Framebuffer = Lumi2D.Core.Resources.Framebuffer;
-using Sampler = Lumi2D.Core.Resources.Sampler;
 using Shader = Lumi2D.Core.Resources.Shader;
 
 namespace Lumi2D.Core;
@@ -232,13 +230,17 @@ void main()
     /// <summary>
     /// Prepares the sprite batch to create new mesh data.
     /// </summary>
-    /// <param name="clearDepth">Whether to reset depth to 0.</param>
+    /// <param name="clearDepth">Whether to clear depth buffer and reset depth to 0.</param>
     public void Start(bool clearDepth = true)
     {
         if (_isStarted) return;   
         _isStarted = true;
         _batches.Clear();
-        if (clearDepth) SetDepth(0);
+        if (clearDepth)
+        {
+            SetDepth(0);
+            _graphicsDevice.OpenGL.Clear(ClearBufferMask.DepthBufferBit);
+        }
     }
 
     private void CheckStateOrThrow()
@@ -264,7 +266,7 @@ void main()
     {
         if (depth < Depth && _currentBatch != null)
         {
-            _currentBatch.Depth = depth;
+            _currentBatch.Depth = Depth;
             _batches.Add(_currentBatch);
             _currentBatch = null;
         }
@@ -454,19 +456,19 @@ void main()
             currentAngle += angle;
         }
 
-        uint oldIndex = batch.CurrentIndex;
+        uint i0 = batch.CurrentIndex;
         
-        for (int i = 0; i < sides; i++)
+        for (uint i = 0; i < sides; i++)
         {
-            uint i1 = ++batch.CurrentIndex;
+            uint i1 = i0 + i + 1;
             uint i2 = i1 + 1;
-            if (i2 > sides) i2 = 1;
+            if (i2 - i0 > sides) i2 = i0 + 1;
             batch.Indices.AddRange([
-                0, i1, i2
+                i0, i1, i2
             ]);
         }
         
-        batch.CurrentIndex = oldIndex + (uint)sides + 1;
+        batch.CurrentIndex = i0 + (uint)sides + 1;
         Depth += DepthPerSprite;
     }
 
@@ -639,6 +641,10 @@ void main()
     public void Dispose()
     {
         foreach (var batch in _batchPool)
+        {
+            batch.Dispose();
+        }
+        foreach (var batch in _texturedBatchPool)
         {
             batch.Dispose();
         }

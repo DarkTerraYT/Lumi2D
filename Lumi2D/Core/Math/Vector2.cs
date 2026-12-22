@@ -177,7 +177,7 @@ public struct Vector2(float x, float y) : IEquatable<Vector2>
     /// </summary>
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is Vector2Double v) return this.Equals(v);
+        if (obj is Vector2 v) return Equals(v);
         return false;
     }
 

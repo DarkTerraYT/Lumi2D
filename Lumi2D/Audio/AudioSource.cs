@@ -340,11 +340,17 @@ namespace Lumi2D.Audio
             Play(time);
         }
         /// <summary>
-        /// Starts playing the audio clip at the provided time
+        /// Starts playing the audio clip at the provided time. Nothing happens if no clip is bound.
         /// </summary>
         /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
         public void Play(float time = 0)
         {
+            if (Clip is { Stream: true })
+            {
+                Play(Clip, time);
+                return;
+            }
+
             if (Disposed)
             {
                 throw new ObjectDisposedException("Audio Source");
@@ -354,10 +360,11 @@ namespace Lumi2D.Audio
                 throw new ObjectDisposedException("device");
             }
 
-            if (Clip is { Stream: true})
+            if (Clip != null && _attachedClip != Clip.Handle)
             {
-                Play(Clip, time);
-                return;
+                _device.AL.SourceStop(Handle);
+                _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, Clip.Handle);
+                _attachedClip = Clip.Handle;
             }
 
             _device.AL.SetSourceProperty(Handle, Silk.NET.OpenAL.SourceFloat.SecOffset, time);
@@ -382,7 +389,7 @@ namespace Lumi2D.Audio
         }
 
         ///<summary>
-        /// Stops this audio source. Use <see cref="Pause"/> if you play to replay it from the current time location.
+        /// Stops this audio source. Use <see cref="Pause"/> if you'd like to replay it from the current time location.
         /// </summary>
         /// <exception cref="ObjectDisposedException">If this or the audio device is disposed</exception>
         public void Stop()
@@ -396,8 +403,6 @@ namespace Lumi2D.Audio
                 throw new ObjectDisposedException("device");
             }
             ReleaseStream();
-            _device.AL.SetSourceProperty(Handle, SourceInteger.Buffer, 0);
-            _attachedClip = 0;
             _device.AL.SourceStop(Handle);
         }
 

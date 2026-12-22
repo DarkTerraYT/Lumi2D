@@ -13,7 +13,15 @@ public class Framebuffer : IDisposable
     private uint _depthTextureId;
     private uint _framebufferId;
 
-    private int _textureUnit;
+    public Texture2D ColorAttachment { get; }
+    public Texture2D DepthAttachment { get; }
+
+    /// <summary>
+    /// The OpenGL handle of the framebuffer.
+    /// </summary>
+    /// <remarks>This may be removed at anytime</remarks>
+    public uint NativeHandle => _framebufferId;
+
     
     private GraphicsDevice _graphicsDevice;
 
@@ -59,27 +67,19 @@ public class Framebuffer : IDisposable
     /// </summary>
     public event Action<Vector2Int>? Resized;
 
-    private bool _dirty;
-
     /// <summary>
     /// Creates a RenderTexture with the provided size.
     /// </summary>
-    public Framebuffer(GraphicsDevice graphicsDevice, Vector2Int size)
+    public Framebuffer(GraphicsDevice graphicsDevice, Vector2Int size) : this(graphicsDevice)
     {
         Size = size;
-        _graphicsDevice = graphicsDevice;
-        
-        _graphicsDevice.WindowFramebufferResized += FramebufferResized;
     }
     /// <summary>
     /// Creates a RenderTexture with the provided size.
     /// </summary>
-    public Framebuffer(GraphicsDevice graphicsDevice, int width, int height)
+    public Framebuffer(GraphicsDevice graphicsDevice, int width, int height) : this(graphicsDevice, new Vector2Int(width, height))
     {
-        Size = new Vector2Int(width, height);
-        _graphicsDevice = graphicsDevice;
-        
-        _graphicsDevice.WindowFramebufferResized += FramebufferResized;
+
     }
 
     /// <summary>
@@ -87,19 +87,28 @@ public class Framebuffer : IDisposable
     /// </summary>
     public Framebuffer(GraphicsDevice graphicsDevice)
     {
-        AssumeScreenSize = true;
-        Size = Vector2Int.Zero;
         _graphicsDevice = graphicsDevice;
 
         _textureId = graphicsDevice.OpenGL.GenTexture();
         _depthTextureId = graphicsDevice.OpenGL.GenTexture();
         _framebufferId = graphicsDevice.OpenGL.GenFramebuffer();
-        
+        Size = Vector2Int.Zero;
+        AssumeScreenSize = true;
+
+        ColorAttachment = new Texture2D(graphicsDevice, Size.X, Size.Y, _textureId);
+        DepthAttachment = new Texture2D(graphicsDevice, Size.X, Size.Y, _depthTextureId);
+
+        Bind();
+        BindTextures();
+        graphicsDevice.OpenGL.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0, TextureTarget.Texture2D, _textureId, 0);
+        graphicsDevice.OpenGL.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthStencilAttachment, TextureTarget.Texture2D, _depthTextureId, 0);
+
         _graphicsDevice.WindowFramebufferResized += FramebufferResized;
+        Unbind();
     }
     
     /// <summary>
-    /// 
+    /// Binds only the framebuffer
     /// </summary>
     public void Bind()
     {
@@ -113,10 +122,13 @@ public class Framebuffer : IDisposable
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
         _graphicsDevice.OpenGL.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba, (uint)Size.X, (uint)Size.Y, 0, PixelFormat.Rgba, PixelType.UnsignedByte, in IntPtr.Zero);
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture1);
-        _graphicsDevice.OpenGL.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Depth24Stencil8, (uint)Size.X, (uint)Size.Y, 0, PixelFormat.DepthStencil, PixelType.UnsignedByte, in IntPtr.Zero);
+        _graphicsDevice.OpenGL.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Depth24Stencil8, (uint)Size.X, (uint)Size.Y, 0, PixelFormat.DepthStencil, PixelType.UnsignedInt248, in IntPtr.Zero);
         UnbindTextures();
     }
 
+    /// <summary>
+    /// Binds the Framebuffer color attachment to texture 0 and the depth attachment to texture 1.
+    /// </summary>
     public void BindTextures()
     {
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
@@ -124,26 +136,28 @@ public class Framebuffer : IDisposable
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture1);
         _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, _depthTextureId);
     }
+    /// <summary>
+    /// Unnbinds the Framebuffer color attachment and the depth attachment from texture 0 and 1.
+    /// </summary>
     public void UnbindTextures()
     {
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
-        _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, _textureId);
+        _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, 0);
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture1);
-        _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, _depthTextureId);
+        _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, 0);
     }
 
     /// <summary>
-    /// Unbinds the framebuffer and texture.
+    /// Unbinds the framebuffer.
     /// </summary>
     public void Unbind()
     {
         _graphicsDevice.OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
-        _graphicsDevice.OpenGL.BindTexture(TextureTarget.Texture2D, 0);
     }
 
     private void FramebufferResized(Vector2Int size)
     {
-        if (AssumeScreenSize) _dirty = true;
+        if (AssumeScreenSize) ResizeBuffers();
     }
     
     public void Dispose()

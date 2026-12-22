@@ -69,26 +69,35 @@
     <!--NuGet Metadata-->
     <PropertyGroup>
         <PackageId>LerpMcGerk.Lumi2D</PackageId>
-        <Version>0.3.0</Version>
+        <Version>0.3.1</Version>
         <Authors>LerpMcGerk</Authors>
         <Description>Lumi2D is a simple 2D game framework written in C# (.NET 10)</Description>
         <PackageReadmeFile>nugetreadme.md</PackageReadmeFile>
 		<PackageReleaseNotes>
-			Lumi2D Audio Update (0.3.0)
+			Lumi2D Megafix (0.3.1)
 
-			Additions:
-			- A thread safe logger
-			- Audio output + input
-			- Streamed and statically loaded audio clips
-			- Missing features from Vectors (Distance, DistanceSquared, Normalized, Cross Multiply, Dot Product)
-			- Added a property to GameWindow that gives you the total time the window has existed
+            I've gone through a complete review of the code base and fixed every bug I found
 
 			Changes:
-			- Fixed an issue where NullReferenceException could be thrown if no mouse was found
-			
-			Note: Lumi2D now uses OpenAL Soft, which has an LGPL-2.0 license. Please ensure your project follows it for specifically OpenAL Soft. By default, it should. Note that you cannot package your project as a single executable file.
-
-			If you find any bugs or have a suggestion please make a new issue here: https://github.com/DarkTerraYT/Lumi2D/issues/newhttps://github.com/DarkTerraYT/Lumi2D/issues/new or join the discord server: https://discord.gg/5d7xxjEdpP
+			- Mouse delta and Scroll delta are no longer inverted
+			- Mouse delta and scroll delta now reset to zero if the mouse doesn't move
+			- Switch mouse position and delta including scroll to use floats.
+			- Fix IsPressed/IsRelease in mouse and keyboard not being correct if both occured between two frames
+			- Framebuffers actually work now
+			- Images now dispose of the file stream used to read them
+			- Images no longer crash when a bare path is provided to Save(string). e.g. "image.png" would crash but "./image.png" wouldn't.
+			- Add a comment to all native handles mentioning they may be removed at any time
+			- Fonts now no longer use text length instead of codepoint length when kerning.
+			- Volume property default value in audio source now reflects what it is in OpenAL (1)
+			- Fix an issue with drawing polygons and circles
+			- Actually implement Camera2D.PositiveUp
+			- Fix Target and Offset in Camera2D usage being swapped. (Target was effectively offset and Offset was effectively the target)
+			- Fix sprite batch not clearing depth buffer in start
+			- SpriteBatch's Dispose now also disposes of textured batches
+			- Fix SpriteBatch's SetDepth method setting the current batch's depth value to the new one instead of the old when when it would close if the new depth is less than the old depth
+			- Fix ColorExt.ToLinear(byte) returning the wrong value (caused colors to look bleached)
+			- Made Texture2Ds disposable
+			- Fixed AudioSource not playing anything if Stop() then Play(float) was called in succession
 		</PackageReleaseNotes>
         <PackageLicenseExpression>Zlib</PackageLicenseExpression>
         <PackageIcon>Assets/logo_x64.png</PackageIcon>

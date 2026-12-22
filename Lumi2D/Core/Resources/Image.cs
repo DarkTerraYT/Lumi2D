@@ -64,12 +64,13 @@ public class Image
     /// <param name="quality">Image quality (0-100). Only used with jpeg images.</param>
     public void Save(string filePath, int quality = 100)
     {
-        if (!Directory.Exists(Path.GetDirectoryName(filePath)))
+        string? dir = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!); // Directory.Exists returns false if this is null so we can ignore the fact it may be null
+            Directory.CreateDirectory(dir);
         }
         ImageWriter writer = new ImageWriter();
-        using FileStream stream = File.OpenWrite(filePath);
+        using FileStream stream = File.Create(filePath);
 
         string fileExtension = Path.GetExtension(filePath);
         switch (fileExtension)
@@ -96,13 +97,14 @@ public class Image
     public RawImage ToSilk() => new RawImage(Width, Height, Bytes);
 
     /// <summary>
-    /// Loads an image from a file.
+    /// Loads an RGBA image from a file.
     /// </summary>
     /// <param name="filePath">The file path to load.</param>
     public static Image FromFile(string filePath)
     {
         StbImage.stbi_set_flip_vertically_on_load(0);
-        ImageResult image = ImageResult.FromStream(File.Open(filePath, FileMode.Open));
+        using var stream = File.Open(filePath, FileMode.Open);
+        ImageResult image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
         return new Image(image.Width, image.Height, image.Data);
     }
 }

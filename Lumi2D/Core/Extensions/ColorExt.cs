@@ -42,7 +42,7 @@ public static class ColorExt
         }
         else
         {
-            srgb = MathF.Pow((val + 0.055f) / 1.055f, 2.4f);
+            srgb = MathF.Pow((floatVal + 0.055f) / 1.055f, 2.4f);
         }
 
         return (byte)MathF.Round(srgb * 255);

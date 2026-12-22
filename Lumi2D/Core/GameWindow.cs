@@ -71,11 +71,6 @@ public class GameWindow : IDisposable
         _mouse = new Mouse();
         _keyboard = new Keyboard();
 
-        if (!string.IsNullOrEmpty(options.WindowInfo.IconPath))
-        {
-            SetIcon(options.WindowInfo.IconPath);
-        }
-
         if (options.GameInfo.EnableAudio)
         {
             try
@@ -188,7 +183,7 @@ public class GameWindow : IDisposable
         catch(Exception e)
         {
             Logger.Crash($"Unhandled exception: {e}");
-            Close();
+            throw;
         }
     }
 
@@ -208,12 +203,17 @@ public class GameWindow : IDisposable
         _mainMouse.MouseDown += OnMouseDown;
         _mainMouse.MouseUp += OnMouseUp;
         _mainMouse.Scroll += OnScroll;
+
+        if (!string.IsNullOrEmpty(Options.WindowInfo.IconPath))
+        {
+            SetIcon(Options.WindowInfo.IconPath);
+        }
         Initialize();
     }
 
     private void OnScroll(IMouse mouse, ScrollWheel scrollWheel)
     {
-        _mouse.ScrollPosition = new Vector2Int((int)scrollWheel.X, (int)scrollWheel.Y);
+        _mouse.ScrollPosition = new Math.Vector2(scrollWheel.X, scrollWheel.Y);
     }
 
     private void OnMouseUp(IMouse mouse, MouseButton button)
@@ -228,7 +228,7 @@ public class GameWindow : IDisposable
 
     private void OnMouseMove(IMouse mouse, Vector2 position)
     {
-        _mouse.Position = new Vector2Int((int)position.X, (int)position.Y);
+        _mouse.Position = new Math.Vector2(position.X, position.Y);
     }
 
     /// <summary>

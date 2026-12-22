@@ -9,40 +9,40 @@ namespace Lumi2D.Core.Input;
 /// </summary>
 public class Mouse
 {
-    private Vector2Int _delta = new(0, 0);
-    private Vector2Int _position = new(0, 0);
-    private Vector2Int _scrollDelta = new(0, 0);
-    private Vector2Int _scrollPosition = new(0, 0);
+    private Vector2 _delta = new(0, 0);
+    private Vector2 _position = new(0, 0);
+    private Vector2 _scrollDelta = new(0, 0);
+    private Vector2 _scrollPosition = new(0, 0);
 
     /// <summary>
     /// The current position of the mouse.
     /// </summary>
-    public Vector2Int Position
+    public Vector2 Position
     {
         get => _position;
         internal set
         {
-            _delta = value - _position;
+            _delta += value - _position;
             _position = value;
         }
     }
     /// <summary>
     /// The mouse movement since last frame
     /// </summary>
-    public Vector2Int Delta => _delta;
+    public Vector2 Delta => _delta;
     /// <summary>
     /// The scrollbar movement since last frame
     /// </summary>
-    public Vector2Int ScrollDelta => _scrollDelta;
+    public Vector2 ScrollDelta => _scrollDelta;
     /// <summary>
     /// The current position of the scroll wheel
     /// </summary>
-    public Vector2Int ScrollPosition 
+    public Vector2 ScrollPosition 
     {
         get => _scrollPosition;
         internal set
         {
-            _scrollDelta = value - _scrollPosition;
+            _scrollDelta += value - _scrollPosition;
             _scrollPosition = value;
         }
     }
@@ -73,6 +73,8 @@ public class Mouse
     {
         _buttonsPressed.Clear();
         _buttonsReleased.Clear();
+        _delta = Vector2.Zero;
+        _scrollDelta = Vector2.Zero;
     }
 
     internal void Press(MouseButtons button)
@@ -81,7 +83,6 @@ public class Mouse
         _buttonsPressed.Add(button);
         
         _buttonsUp.Remove(button);
-        _buttonsReleased.Remove(button);
     }
     internal void Release(MouseButtons button)
     {
@@ -89,6 +90,5 @@ public class Mouse
         _buttonsReleased.Add(button);
         
         _buttonsDown.Remove(button);
-        _buttonsPressed.Remove(button);
     }
 }

@@ -130,7 +130,7 @@ namespace Lumi2D.Audio
                 }
                 try
                 {
-                    lock (_inputs)
+                    lock (_inputLock)
                     {
                         foreach (InputDevice input in _inputs)
                         {
