@@ -127,7 +127,7 @@ public class Camera2D
         Matrix4X4<float> zoom = Matrix4X4.CreateScale(Zoom, Zoom, 1.0f);
         Matrix4X4<float> translation = Matrix4X4.CreateTranslation(Offset.X, Offset.Y, 0.0f);
         
-        return translation * rotation * zoom * origin;
+        return origin * rotation * zoom * translation;
     }
 
     /// <summary>

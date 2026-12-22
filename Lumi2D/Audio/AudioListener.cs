@@ -71,7 +71,7 @@ namespace Lumi2D.Audio
                     _device.AL.SetListenerProperty(ListenerFloat.Gain, value);
                 }
             }
-        }
+        } = 1;
 
         private AudioDevice _device;
         /// <summary>

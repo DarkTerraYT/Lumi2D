@@ -13,6 +13,17 @@ public class Keyboard
     private readonly HashSet<Keys> _keysUp = [];
     
     /// <summary>
+    /// 
+    /// </summary>
+    public Keyboard()
+    {
+        foreach(Keys key in Enum.GetValues<Keys>())
+        {
+            _keysUp.Add(key);
+        }
+    }
+
+    /// <summary>
     /// Checks if a key was pressed this frame
     /// </summary>
     public bool IsPressed(Keys key) => _keysPressed.Contains(key);
@@ -41,7 +52,6 @@ public class Keyboard
         _keysPressed.Add(key);
         
         _keysUp.Remove(key);
-        _keysReleased.Remove(key);
     }
     internal void Release(Keys key)
     {
@@ -49,6 +59,5 @@ public class Keyboard
         _keysReleased.Add(key);
         
         _keysDown.Remove(key);
-        _keysPressed.Remove(key);
     }
 }

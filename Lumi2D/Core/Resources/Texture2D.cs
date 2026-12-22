@@ -11,11 +11,15 @@ namespace Lumi2D.Core.Resources;
 /// <summary>
 /// Represents a texture.
 /// </summary>
-public class Texture2D
+public class Texture2D : IDisposable
 {
     private uint _id;
     private GraphicsDevice _graphicsDevice;
 
+    /// <summary>
+    /// Advanced: The OpenGL handle of the texture. Any state you change with this is yours to own.
+    /// </summary>
+    /// <remarks>This may be removed at anytime</remarks>
     public uint TextureId => _id;
 
     /// <summary>
@@ -31,7 +35,9 @@ public class Texture2D
     /// The size of the texture in pixels.
     /// </summary>
     public Vector2Int Size => new(Width, Height);
-    
+
+    private bool _mirror = false;
+
     /// <summary>
     /// Create a texture with the file data. Always creates an RGBA texture.
     /// </summary>
@@ -109,6 +115,7 @@ public class Texture2D
         _id = source;
         Width = width;
         Height = height;
+        _mirror = true;
     }
 
     /// <summary>
@@ -144,6 +151,9 @@ public class Texture2D
 
     private int _textureUnit = 0;
     
+    /// <summary>
+    /// Binds this texture to the provided texture unit
+    /// </summary>
     public void Bind(int textureUnit = 0)
     {
         ValidationHelper.CheckValidTextureUnitElseThrow(_graphicsDevice.OpenGL, textureUnit);
@@ -154,6 +164,9 @@ public class Texture2D
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0);
     }
 
+    /// <summary>
+    /// Unbinds this texture from the previous texture unit
+    /// </summary>
     public void Unbind()
     {
         _graphicsDevice.OpenGL.ActiveTexture(TextureUnit.Texture0 + _textureUnit);
@@ -175,5 +188,11 @@ public class Texture2D
     {
         Texture2D tex = new Texture2D(graphicsDevice, File.ReadAllBytes(filename));
         return tex;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (!_mirror) _graphicsDevice.OpenGL.DeleteTexture(_id);
     }
 }

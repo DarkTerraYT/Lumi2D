@@ -178,7 +178,7 @@ public class Font
             CharacterData data = GetCharacterDataOrDefault(codepoint); 
             x += data.Advance;
 
-            if (i + 1 < text.Length)
+            if (i + 1 < codepoints.Length)
             {
                 int next = codepoints[i + 1];
                 if (data.Kerning.TryGetValue(next, out float kerning))
@@ -262,7 +262,7 @@ public class Font
             
             x += data.Advance;
                 
-            if (i + 1 < text.Length)
+            if (i + 1 < codepoints.Length)
             {
                 int next = codepoints[i + 1];
                 if (data.Kerning.TryGetValue(next, out float kerning))

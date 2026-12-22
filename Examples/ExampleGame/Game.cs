@@ -130,6 +130,15 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
             }
         }
 
+        if (Keyboard.IsDown(Keys.Z))
+        {
+            _camera.Zoom += (float)deltaTime;
+        }
+        if (Keyboard.IsDown(Keys.U))
+        {
+            _camera.Zoom -= (float)deltaTime;
+        }
+
         // If the audio device is null then all audio things are null
         if (AudioDevice != null)
         {

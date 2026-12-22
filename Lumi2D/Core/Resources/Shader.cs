@@ -65,11 +65,17 @@ public class Shader
     /// <param name="original">The original program id</param>
     public Shader(GraphicsDevice graphicsDevice, uint original)
     {
-        
+        _graphicsDevice = graphicsDevice;
+        _id = original;
     }
     
     private GraphicsDevice _graphicsDevice;
     private uint _id;
+    /// <summary>
+    /// Advanced: the OpenGL handle of this program (shader)
+    /// </summary>
+    /// <remarks>This may be removed at any time</remarks>
+    public uint NativeHandle => _id;
 
     private Dictionary<string, int> _uniforms;
     
@@ -111,7 +117,28 @@ public class Shader
 
         _graphicsDevice.OpenGL.Uniform2(uniformLoc, x, y);
     }
-    public void SetUniform(string name, Vector2D<float> v) =>  SetUniform(name, v.X, v.Y);
+    public void SetUniform(string name, float x, float y, float z)
+    {
+        Use();
+        int uniformLoc = GetUniformLoc(name);
+
+        if (uniformLoc == -1) return;
+
+        _graphicsDevice.OpenGL.Uniform3(uniformLoc, x, y, z);
+    }
+    public void SetUniform(string name, float x, float y, float z, float w)
+    {
+        Use();
+        int uniformLoc = GetUniformLoc(name);
+
+        if (uniformLoc == -1) return;
+
+        _graphicsDevice.OpenGL.Uniform4(uniformLoc, x, y, z, w);
+    }
+    public void SetUniform(string name, Vector2D<float> v) => SetUniform(name, v.X, v.Y);
+    public void SetUniform(string name, Vector2 v) => SetUniform(name, v.X, v.Y);
+    public void SetUniform(string name, Vector3D<float> v) => SetUniform(name, v.X, v.Y, v.Z);
+    public void SetUniform(string name, Vector4D<float> v) => SetUniform(name, v.X, v.Y, v.Z, v.W);
 
     internal int GetUniformLoc(string name)
     {
