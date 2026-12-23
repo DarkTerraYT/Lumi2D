@@ -1,10 +1,11 @@
-﻿using System.Drawing;
-using Lumi2D.Audio;
+﻿using Lumi2D.Audio;
 using Lumi2D.Core;
 using Lumi2D.Core.Enums;
 using Lumi2D.Core.Math;
 using Lumi2D.Core.Resources;
+using Lumi2D.Resources;
 using Lumi2D.Text;
+using System.Drawing;
 
 namespace ExampleGame;
 
@@ -12,7 +13,8 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
 {
     private SpriteBatch spriteBatch;
     private Texture2D tree;
-    
+    private Texture2D? lumi2D;
+
     Vector2Double _playerPosition = new(300, 200);
     
     private List<Button> _buttons = new();
@@ -33,11 +35,19 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
     private AudioClip _voice;
     private InputDevice _mic;
 
+    private Lumi2DPackageFile? _package;
+
     private short[] _micBuffer = new short[InputDevice.SampleRate * 2];
     private float _hearTime = -1;
 
     protected override void Initialize()
     {
+        _package = Lumi2DPackageFile.Read("resources/res.l2dp");
+        if (_package != null && _package.TryGetBytes("lumi2d.png", out byte[]? bytes))
+        {
+            lumi2D = new Texture2D(GraphicsDevice, bytes);
+        }
+
         // create a new sprite batch
         spriteBatch = new SpriteBatch(GraphicsDevice);
         // Make the background of our scene cornflower blue
@@ -177,6 +187,12 @@ public class Game(WindowInfo windowInfo) : GameWindow(windowInfo, new GameInfo(t
         
         // Tells the sprite batch to prepare to batch new sprites
         spriteBatch.Start();
+
+        if (lumi2D != null)
+        {
+            spriteBatch.DrawTexture(GraphicsDevice.FramebufferSize / 2 - lumi2D.Size / 2, lumi2D, Color.White);
+        }
+
         // draw our tree texture with the top left corner at _playerPosition that's 300x300 pixels in size and is tinted white
         spriteBatch.DrawTexture(_playerPosition, tree, new Vector2(300, 300), Color.White);
 

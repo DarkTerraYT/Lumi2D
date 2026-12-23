@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lumi2D\Lumi2D.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="logo_x64.png">
+      <PackagePath>Assets/logo_x64.png</PackagePath>
+      <PackageCopyToOutput>true</PackageCopyToOutput>
+      <Pack>true</Pack>
+    </None>
+  </ItemGroup>
+
+    <PropertyGroup>
+		<PackAsTool>true</PackAsTool>
+		<ToolCommandName>lumi2dpacker</ToolCommandName>
+		
+		<PackageId>LerpMcGerk.Lumi2D.Packer</PackageId>
+		<Authors>LerpMcGerk</Authors>
+		<Description>Lumi2D is a simple 2D game framework written in C# (.NET 10)</Description>
+		<PackageReadmeFile>nugetreadme.md</PackageReadmeFile>
+    </PropertyGroup>
+	
+</Project>

@@ -17,12 +17,13 @@ Lumi2D is a 2D game framework made for and coded in C# and .NET 10 named after m
 - Static and streamed audio clips
 - Audio input
 - Logging
+- Lumi2D Package Files (l2dp), generate these using Lumi2D.Packer
+- Asset Pipeline (supporting both Lumi2D Package files and normal files)
 
-**New in 0.3.0**
+**New in 0.4.0**
 
-- Logging
-- Static and streamed audio clips
-- Audio input
+- Lumi2D Package Files (l2dp), generate these using Lumi2D.Packer
+- Asset Pipeline (supporting both Lumi2D Package files and normal files)
 
 **Next To Come**
 
